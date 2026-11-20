@@ -1,0 +1,113 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'order.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_Washer _$WasherFromJson(Map<String, dynamic> json) => _Washer(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  photoUrl: json['photoUrl'] as String?,
+  rating: (json['rating'] as num?)?.toDouble() ?? 4.9,
+  phone: json['phone'] as String,
+  tools: json['tools'] as String? ?? 'Furgão equipado',
+  lat: (json['lat'] as num?)?.toDouble() ?? -23.5610,
+  lng: (json['lng'] as num?)?.toDouble() ?? -46.6550,
+);
+
+Map<String, dynamic> _$WasherToJson(_Washer instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'photoUrl': instance.photoUrl,
+  'rating': instance.rating,
+  'phone': instance.phone,
+  'tools': instance.tools,
+  'lat': instance.lat,
+  'lng': instance.lng,
+};
+
+_TimeSlot _$TimeSlotFromJson(Map<String, dynamic> json) => _TimeSlot(
+  start: DateTime.parse(json['start'] as String),
+  available: json['available'] as bool? ?? true,
+);
+
+Map<String, dynamic> _$TimeSlotToJson(_TimeSlot instance) => <String, dynamic>{
+  'start': instance.start.toIso8601String(),
+  'available': instance.available,
+};
+
+_Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
+  id: json['id'] as String,
+  vehicle: Vehicle.fromJson(json['vehicle'] as Map<String, dynamic>),
+  service: WashService.fromJson(json['service'] as Map<String, dynamic>),
+  addOns:
+      (json['addOns'] as List<dynamic>?)
+          ?.map((e) => AddOn.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AddOn>[],
+  address: Address.fromJson(json['address'] as Map<String, dynamic>),
+  scheduledAt: DateTime.parse(json['scheduledAt'] as String),
+  price: (json['price'] as num).toDouble(),
+  discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
+  total: (json['total'] as num).toDouble(),
+  paymentMethod: $enumDecode(_$PaymentMethodEnumMap, json['paymentMethod']),
+  status:
+      $enumDecodeNullable(_$OrderStatusEnumMap, json['status']) ??
+      OrderStatus.requested,
+  washer: json['washer'] == null
+      ? null
+      : Washer.fromJson(json['washer'] as Map<String, dynamic>),
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  couponCode: json['couponCode'] as String?,
+);
+
+Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
+  'id': instance.id,
+  'vehicle': instance.vehicle,
+  'service': instance.service,
+  'addOns': instance.addOns,
+  'address': instance.address,
+  'scheduledAt': instance.scheduledAt.toIso8601String(),
+  'price': instance.price,
+  'discount': instance.discount,
+  'total': instance.total,
+  'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
+  'status': _$OrderStatusEnumMap[instance.status]!,
+  'washer': instance.washer,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'couponCode': instance.couponCode,
+};
+
+const _$PaymentMethodEnumMap = {
+  PaymentMethod.pix: 'pix',
+  PaymentMethod.creditCard: 'creditCard',
+  PaymentMethod.cash: 'cash',
+};
+
+const _$OrderStatusEnumMap = {
+  OrderStatus.requested: 'requested',
+  OrderStatus.accepted: 'accepted',
+  OrderStatus.onTheWay: 'onTheWay',
+  OrderStatus.arrived: 'arrived',
+  OrderStatus.washing: 'washing',
+  OrderStatus.completed: 'completed',
+  OrderStatus.cancelled: 'cancelled',
+};
+
+_Review _$ReviewFromJson(Map<String, dynamic> json) => _Review(
+  orderId: json['orderId'] as String,
+  rating: (json['rating'] as num).toInt(),
+  tags:
+      (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  comment: json['comment'] as String?,
+);
+
+Map<String, dynamic> _$ReviewToJson(_Review instance) => <String, dynamic>{
+  'orderId': instance.orderId,
+  'rating': instance.rating,
+  'tags': instance.tags,
+  'comment': instance.comment,
+};

@@ -1,0 +1,579 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'wash_service.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$WashService {
+
+ String get id; String get name; String get description; int get durationMin; double get basePrice; String get icon;
+/// Create a copy of WashService
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WashServiceCopyWith<WashService> get copyWith => _$WashServiceCopyWithImpl<WashService>(this as WashService, _$identity);
+
+  /// Serializes this WashService to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as WashService;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WashService&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationMin, _this.durationMin) || other.durationMin == _this.durationMin)&&(identical(other.basePrice, _this.basePrice) || other.basePrice == _this.basePrice)&&(identical(other.icon, _this.icon) || other.icon == _this.icon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as WashService;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationMin,_this.basePrice,_this.icon);
+}
+
+@override
+String toString() {
+  final _this = this as WashService;
+  return 'WashService(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationMin: ${_this.durationMin}, basePrice: ${_this.basePrice}, icon: ${_this.icon})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WashServiceCopyWith<$Res>  {
+  factory $WashServiceCopyWith(WashService value, $Res Function(WashService) _then) = _$WashServiceCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String description, int durationMin, double basePrice, String icon
+});
+
+
+
+
+}
+/// @nodoc
+class _$WashServiceCopyWithImpl<$Res>
+    implements $WashServiceCopyWith<$Res> {
+  _$WashServiceCopyWithImpl(this._self, this._then);
+
+  final WashService _self;
+  final $Res Function(WashService) _then;
+
+/// Create a copy of WashService
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,}) {
+  return _then(WashService(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,durationMin: null == durationMin ? _self.durationMin : durationMin // ignore: cast_nullable_to_non_nullable
+as int,basePrice: null == basePrice ? _self.basePrice : basePrice // ignore: cast_nullable_to_non_nullable
+as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [WashService].
+extension WashServicePatterns on WashService {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WashService value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _WashService() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WashService value)  $default,){
+final _that = this;
+switch (_that) {
+case _WashService():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WashService value)?  $default,){
+final _that = this;
+switch (_that) {
+case _WashService() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _WashService() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)  $default,) {final _that = this;
+switch (_that) {
+case _WashService():
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)?  $default,) {final _that = this;
+switch (_that) {
+case _WashService() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _WashService implements WashService {
+  const _WashService({required this.id, required this.name, required this.description, required this.durationMin, required this.basePrice, this.icon = 'sparkle'});
+  factory _WashService.fromJson(Map<String, dynamic> json) => _$WashServiceFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override final  String description;
+@override final  int durationMin;
+@override final  double basePrice;
+@override@JsonKey() final  String icon;
+
+/// Create a copy of WashService
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WashServiceCopyWith<_WashService> get copyWith => __$WashServiceCopyWithImpl<_WashService>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$WashServiceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WashService&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationMin, durationMin) || other.durationMin == durationMin)&&(identical(other.basePrice, basePrice) || other.basePrice == basePrice)&&(identical(other.icon, icon) || other.icon == icon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,description,durationMin,basePrice,icon);
+}
+
+@override
+String toString() {
+    return 'WashService(id: $id, name: $name, description: $description, durationMin: $durationMin, basePrice: $basePrice, icon: $icon)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WashServiceCopyWith<$Res> implements $WashServiceCopyWith<$Res> {
+  factory _$WashServiceCopyWith(_WashService value, $Res Function(_WashService) _then) = __$WashServiceCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String description, int durationMin, double basePrice, String icon
+});
+
+
+
+
+}
+/// @nodoc
+class __$WashServiceCopyWithImpl<$Res>
+    implements _$WashServiceCopyWith<$Res> {
+  __$WashServiceCopyWithImpl(this._self, this._then);
+
+  final _WashService _self;
+  final $Res Function(_WashService) _then;
+
+/// Create a copy of WashService
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,}) {
+  return _then(_WashService(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,durationMin: null == durationMin ? _self.durationMin : durationMin // ignore: cast_nullable_to_non_nullable
+as int,basePrice: null == basePrice ? _self.basePrice : basePrice // ignore: cast_nullable_to_non_nullable
+as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AddOn {
+
+ String get id; String get name; double get price; String get icon;
+/// Create a copy of AddOn
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddOnCopyWith<AddOn> get copyWith => _$AddOnCopyWithImpl<AddOn>(this as AddOn, _$identity);
+
+  /// Serializes this AddOn to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AddOn;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOn&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.icon, _this.icon) || other.icon == _this.icon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AddOn;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.price,_this.icon);
+}
+
+@override
+String toString() {
+  final _this = this as AddOn;
+  return 'AddOn(id: ${_this.id}, name: ${_this.name}, price: ${_this.price}, icon: ${_this.icon})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AddOnCopyWith<$Res>  {
+  factory $AddOnCopyWith(AddOn value, $Res Function(AddOn) _then) = _$AddOnCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, double price, String icon
+});
+
+
+
+
+}
+/// @nodoc
+class _$AddOnCopyWithImpl<$Res>
+    implements $AddOnCopyWith<$Res> {
+  _$AddOnCopyWithImpl(this._self, this._then);
+
+  final AddOn _self;
+  final $Res Function(AddOn) _then;
+
+/// Create a copy of AddOn
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,}) {
+  return _then(AddOn(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AddOn].
+extension AddOnPatterns on AddOn {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AddOn value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AddOn() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AddOn value)  $default,){
+final _that = this;
+switch (_that) {
+case _AddOn():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AddOn value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AddOn() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  double price,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AddOn() when $default != null:
+return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  double price,  String icon)  $default,) {final _that = this;
+switch (_that) {
+case _AddOn():
+return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  double price,  String icon)?  $default,) {final _that = this;
+switch (_that) {
+case _AddOn() when $default != null:
+return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AddOn implements AddOn {
+  const _AddOn({required this.id, required this.name, required this.price, this.icon = 'plus'});
+  factory _AddOn.fromJson(Map<String, dynamic> json) => _$AddOnFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override final  double price;
+@override@JsonKey() final  String icon;
+
+/// Create a copy of AddOn
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AddOnCopyWith<_AddOn> get copyWith => __$AddOnCopyWithImpl<_AddOn>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AddOnToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOn&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.icon, icon) || other.icon == icon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,price,icon);
+}
+
+@override
+String toString() {
+    return 'AddOn(id: $id, name: $name, price: $price, icon: $icon)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AddOnCopyWith<$Res> implements $AddOnCopyWith<$Res> {
+  factory _$AddOnCopyWith(_AddOn value, $Res Function(_AddOn) _then) = __$AddOnCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, double price, String icon
+});
+
+
+
+
+}
+/// @nodoc
+class __$AddOnCopyWithImpl<$Res>
+    implements _$AddOnCopyWith<$Res> {
+  __$AddOnCopyWithImpl(this._self, this._then);
+
+  final _AddOn _self;
+  final $Res Function(_AddOn) _then;
+
+/// Create a copy of AddOn
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,}) {
+  return _then(_AddOn(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on
