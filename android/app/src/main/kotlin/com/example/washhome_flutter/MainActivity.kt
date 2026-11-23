@@ -1,4 +1,4 @@
-package com.example.washhome_flutter
+package com.washhome.app
 
 import io.flutter.embedding.android.FlutterActivity
 
