@@ -58,6 +58,10 @@ abstract class Order with _$Order {
     /// While requested: when the order expires if no Washer accepts it.
     DateTime? respondBy,
     String? cancellationReason,
+    /// Customer only, while washing: the code the Washer needs to finish.
+    String? completionCode,
+    /// Before (customer) and after (Washer) evidence photos.
+    @Default(<ServicePhoto>[]) List<ServicePhoto> photos,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
@@ -76,8 +80,31 @@ abstract class OrderItem with _$OrderItem {
   factory OrderItem.fromJson(Map<String, dynamic> json) => _$OrderItemFromJson(json);
 }
 
+@freezed
+abstract class ServicePhoto with _$ServicePhoto {
+  const factory ServicePhoto({
+    required String id,
+    /// `before` or `after`.
+    required String stage,
+    /// API path, e.g. `orders/WH-1/photos/:id` (needs the session token).
+    required String url,
+    required DateTime createdAt,
+    String? orderItemId,
+  }) = _ServicePhoto;
+
+  factory ServicePhoto.fromJson(Map<String, dynamic> json) => _$ServicePhotoFromJson(json);
+}
+
 extension OrderX on Order {
   bool get isOnDemand => kind == 'on_demand';
+
+  /// Paid online and still has something to pay.
+  bool get needsPayment =>
+      paymentMethod != PaymentMethod.cash &&
+      status != OrderStatus.cancelled &&
+      status != OrderStatus.expired &&
+      paymentStatus != 'paid' &&
+      paymentStatus != 'refunded';
 
   /// Headline: the service, or how many cars the order has.
   String get title => items.length > 1 ? 'Lavagem de ${items.length} carros' : service.name;

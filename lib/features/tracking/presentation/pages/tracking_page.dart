@@ -15,8 +15,12 @@ import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_state_views.dart';
 import '../../../../core/widgets/wh_status_badge.dart';
+import '../../../orders/presentation/widgets/completion_code_card.dart';
+import '../../../payments/presentation/widgets/payment_card.dart';
 import '../../../orders/presentation/orders_stream.dart';
 import '../../../orders/presentation/widgets/order_status_timeline.dart';
+import '../../../orders/presentation/widgets/response_deadline.dart';
+import '../../../orders/presentation/widgets/service_photos_card.dart';
 import '../tracking_providers.dart';
 
 class TrackingPage extends ConsumerStatefulWidget {
@@ -146,12 +150,20 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Chegada prevista: ${Formatters.dateTime(order.scheduledAt)}',
+                    order.isOnDemand
+                        ? 'Lavagem imediata'
+                        : 'Chegada prevista: ${Formatters.dateTime(order.scheduledAt)}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  ResponseDeadline(order: order),
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            CompletionCodeCard(order: order),
+            PaymentCard(order: order),
+            const SizedBox(height: 16),
+            ServicePhotosCard(order: order),
             const SizedBox(height: 16),
             _buildMap(context, order, washer),
             const SizedBox(height: 16),

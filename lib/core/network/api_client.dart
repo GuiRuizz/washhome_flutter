@@ -56,6 +56,21 @@ class ApiClient {
     return _request('DELETE', path, auth: auth);
   }
 
+  /// Multipart upload (photos).
+  Future<dynamic> upload(String path, FormData form) {
+    return _request('POST', path, body: form);
+  }
+
+  /// Absolute URL for an API media path such as `orders/WH-1/photos/:id`.
+  String mediaUrl(String path) =>
+      path.startsWith('http') ? path : '${_dio.options.baseUrl}/${path.replaceFirst(RegExp('^/+'), '')}';
+
+  /// Headers to load protected media (e.g. Image.network).
+  Future<Map<String, String>> authHeaders() async {
+    final token = await _storage.getToken();
+    return token == null || token.isEmpty ? const {} : {'Authorization': 'Bearer $token'};
+  }
+
   Future<dynamic> _request(
     String method,
     String path, {
@@ -88,7 +103,8 @@ class ApiClient {
           return _request(
             method,
             path,
-            body: body,
+            // A sent FormData can't be sent again.
+            body: body is FormData ? body.clone() : body,
             query: query,
             auth: auth,
             retried: true,

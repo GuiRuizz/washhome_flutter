@@ -72,6 +72,12 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
       ? null
       : DateTime.parse(json['respondBy'] as String),
   cancellationReason: json['cancellationReason'] as String?,
+  completionCode: json['completionCode'] as String?,
+  photos:
+      (json['photos'] as List<dynamic>?)
+          ?.map((e) => ServicePhoto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <ServicePhoto>[],
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -94,6 +100,8 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'kind': instance.kind,
   'respondBy': instance.respondBy?.toIso8601String(),
   'cancellationReason': instance.cancellationReason,
+  'completionCode': instance.completionCode,
+  'photos': instance.photos,
 };
 
 const _$PaymentMethodEnumMap = {
@@ -132,6 +140,24 @@ Map<String, dynamic> _$OrderItemToJson(_OrderItem instance) =>
       'service': instance.service,
       'addOns': instance.addOns,
       'price': instance.price,
+    };
+
+_ServicePhoto _$ServicePhotoFromJson(Map<String, dynamic> json) =>
+    _ServicePhoto(
+      id: json['id'] as String,
+      stage: json['stage'] as String,
+      url: json['url'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      orderItemId: json['orderItemId'] as String?,
+    );
+
+Map<String, dynamic> _$ServicePhotoToJson(_ServicePhoto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'stage': instance.stage,
+      'url': instance.url,
+      'createdAt': instance.createdAt.toIso8601String(),
+      'orderItemId': instance.orderItemId,
     };
 
 _Review _$ReviewFromJson(Map<String, dynamic> json) => _Review(

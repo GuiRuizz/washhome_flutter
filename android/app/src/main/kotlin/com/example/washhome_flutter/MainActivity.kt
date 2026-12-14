@@ -1,5 +1,6 @@
 package com.washhome.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FragmentActivity: required by Stripe's PaymentSheet (flutter_stripe).
+class MainActivity : FlutterFragmentActivity()

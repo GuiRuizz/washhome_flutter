@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/address.dart';
 import '../../../../core/domain/entities/vehicle.dart';
-import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
@@ -13,6 +12,7 @@ import '../../../addresses/presentation/addresses_controller.dart';
 import '../../../services/presentation/catalog_controller.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../booking_controller.dart';
+import '../booking_quote.dart';
 
 class BookingStepSummary extends ConsumerStatefulWidget {
   const BookingStepSummary({super.key});
@@ -59,39 +59,14 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
     final catalog = ref.watch(catalogControllerProvider).value;
     final vehicles = ref.watch(vehiclesControllerProvider).value ?? <Vehicle>[];
     final addresses = ref.watch(addressesControllerProvider).value ?? const [];
-    final services = catalog?.services ?? const <WashService>[];
 
-    final vehicle = vehicles.isEmpty
-        ? null
-        : vehicles.firstWhere(
-            (v) => v.id == booking.vehicleId,
-            orElse: () => vehicles.first,
-          );
     final address = addresses.isEmpty
         ? null
         : addresses.firstWhere(
             (a) => a.id == booking.addressId,
             orElse: () => addresses.first,
           );
-    final service = services.isEmpty
-        ? null
-        : services.firstWhere(
-            (s) => s.id == booking.serviceId,
-            orElse: () => services.first,
-          );
-    final addOns =
-        catalog?.addOns.where((a) => booking.addOnIds.contains(a.id)).toList() ??
-            <AddOn>[];
-
-    final breakdown = (service == null || vehicle == null)
-        ? null
-        : ref.read(calculatePriceProvider).forVehicle(
-              service: service,
-              vehicle: vehicle,
-              addOns: addOns,
-              discountRate: booking.discountRate,
-              multipliers: catalog?.multipliers,
-            );
+    final quote = quoteBooking(booking, vehicles, catalog, ref.read(calculatePriceProvider));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,16 +77,22 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SummaryRow(icon: PhosphorIcons.car, label: 'Veículo', value: vehicle?.displayName ?? '-'),
-              const SizedBox(height: 12),
-              _SummaryRow(icon: PhosphorIcons.sparkle, label: 'Serviço', value: service?.name ?? '-'),
-              const SizedBox(height: 12),
+              for (final line in quote.lines) ...[
+                _SummaryRow(
+                  icon: PhosphorIcons.car,
+                  label: line.vehicle?.displayName ?? 'Veículo',
+                  value: [line.service?.name ?? '-', ...line.addOns.map((a) => a.name)].join(' + '),
+                ),
+                const SizedBox(height: 12),
+              ],
               _SummaryRow(
                 icon: PhosphorIcons.calendarBlank,
                 label: 'Quando',
-                value: booking.selectedTime == null
-                    ? '-'
-                    : Formatters.dateTime(booking.selectedTime!),
+                value: booking.onDemand
+                    ? 'Agora (lavagem imediata)'
+                    : booking.selectedTime == null
+                        ? '-'
+                        : Formatters.dateTime(booking.selectedTime!),
               ),
               const SizedBox(height: 12),
               _SummaryRow(
@@ -177,23 +158,25 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           ],
         ),
         const SizedBox(height: 24),
-        if (breakdown != null) ...[
+        if (quote.priced) ...[
           WHCard(
             child: Column(
               children: [
-                _PriceRow(label: 'Serviço', value: Formatters.currency(breakdown.servicePrice)),
-                if (breakdown.addOnsTotal > 0)
-                  _PriceRow(label: 'Adicionais', value: Formatters.currency(breakdown.addOnsTotal)),
-                if (breakdown.discount > 0)
+                for (final line in quote.lines)
+                  _PriceRow(
+                    label: line.vehicle?.displayName ?? 'Carro',
+                    value: Formatters.currency(line.price!),
+                  ),
+                if (quote.discount > 0)
                   _PriceRow(
                     label: 'Desconto',
-                    value: '- ${Formatters.currency(breakdown.discount)}',
+                    value: '- ${Formatters.currency(quote.discount)}',
                     highlightColor: AppColors.success,
                   ),
                 const Divider(height: 24),
                 _PriceRow(
                   label: 'Total',
-                  value: Formatters.currency(breakdown.total),
+                  value: Formatters.currency(quote.total),
                   bold: true,
                 ),
               ],

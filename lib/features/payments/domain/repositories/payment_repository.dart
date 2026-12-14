@@ -11,4 +11,13 @@ class CouponResult {
 abstract interface class PaymentRepository {
   List<PaymentMethod> getMethods();
   Future<CouponResult> validateCoupon(String code);
+
+  /// Creates (or reuses) the order's Stripe PaymentIntent.
+  Future<({String clientSecret, String publishableKey})> createIntent(
+    String orderId,
+    PaymentMethod method,
+  );
+
+  /// Payment state after the API syncs it with Stripe (`paid`, `processing`...).
+  Future<String> paymentStatus(String orderId);
 }

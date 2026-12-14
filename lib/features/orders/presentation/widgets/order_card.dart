@@ -60,7 +60,7 @@ class OrderCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                Formatters.dateTime(order.scheduledAt),
+                order.isOnDemand ? 'Agora · ${Formatters.dateTime(order.createdAt)}' : Formatters.dateTime(order.scheduledAt),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

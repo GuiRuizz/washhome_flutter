@@ -6,6 +6,9 @@ import '../../../../core/providers.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_chip.dart';
 import '../../../../core/widgets/wh_state_views.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/wh_card.dart';
 import '../booking_controller.dart';
 
 final timeSlotsProvider =
@@ -30,11 +33,35 @@ class BookingStepDateTime extends ConsumerWidget {
         Text('Quando você prefere?', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 6),
         Text(
-          'Escolha um dia e um horário disponíveis.',
+          'Peça agora ou escolha um dia e um horário disponíveis.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 20),
-        Text('Próximos 14 dias', style: Theme.of(context).textTheme.titleMedium),
+        WHCard(
+          onTap: () => ref.read(bookingControllerProvider.notifier).setOnDemand(),
+          borderColor: booking.onDemand ? AppColors.primary : null,
+          child: Row(
+            children: [
+              Icon(PhosphorIcons.lightning, color: AppColors.primary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Agora', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Chamamos os Washers disponíveis assim que o pagamento for confirmado. '
+                      'Se ninguém aceitar em 5 minutos, o valor é estornado.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text('Ou agende: próximos 14 dias', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
         SizedBox(
           height: 78,
@@ -71,11 +98,13 @@ class BookingStepDateTime extends ConsumerWidget {
               spacing: 10,
               runSpacing: 10,
               children: [
-                for (final slot in value)
+                // Past slots of today can't be booked.
+                for (final slot in value.where((s) => s.start.isAfter(DateTime.now())))
                   WHChip(
                     label: Formatters.time(slot.start),
                     enabled: slot.available,
-                    selected: booking.selectedTime != null &&
+                    selected: !booking.onDemand &&
+                        booking.selectedTime != null &&
                         slot.start == booking.selectedTime,
                     onSelected: () => ref
                         .read(bookingControllerProvider.notifier)

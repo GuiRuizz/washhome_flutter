@@ -14,7 +14,11 @@ import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_state_views.dart';
 import '../../../../core/widgets/wh_status_badge.dart';
 import '../orders_stream.dart';
+import '../../../payments/presentation/widgets/payment_card.dart';
+import '../widgets/completion_code_card.dart';
 import '../widgets/order_status_timeline.dart';
+import '../widgets/response_deadline.dart';
+import '../widgets/service_photos_card.dart';
 import '../widgets/rating_bottom_sheet.dart';
 
 class OrderDetailPage extends ConsumerWidget {
@@ -75,6 +79,7 @@ class OrderDetailPage extends ConsumerWidget {
                             : Formatters.dateTime(order.scheduledAt),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                      ResponseDeadline(order: order),
                       if (order.cancellationReason != null) ...[
                         const SizedBox(height: 8),
                         Text(
@@ -85,6 +90,11 @@ class OrderDetailPage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                CompletionCodeCard(order: order),
+                PaymentCard(order: order),
+                const SizedBox(height: 16),
+                ServicePhotosCard(order: order),
                 const SizedBox(height: 16),
                 if (order.status.isActive) ...[
                   WHButton(
