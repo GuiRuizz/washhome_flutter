@@ -1,0 +1,120 @@
+{
+ "id": "WH-4239247F",
+ "customerId": "89b5fcd4-cd73-49be-9fdb-6ff628273ba6",
+ "vehicle": {
+  "id": "11d85255-4234-4868-b87e-ba60ae6d66c3",
+  "brand": "Honda",
+  "model": "Civic",
+  "color": "Prata",
+  "plate": "ABC-1234",
+  "type": "sedan",
+  "isPrimary": true,
+  "createdAt": "2026-12-11T15:30:27.267116-03:00"
+ },
+ "service": {
+  "id": "srv-completa",
+  "name": "Lavagem Completa",
+  "description": "Externa + aspiraÃ§Ã£o e limpeza interna",
+  "durationMin": 70,
+  "basePrice": 70,
+  "icon": "sparkle"
+ },
+ "addOns": [
+  {
+   "id": "4791b6d0-ab68-45da-826e-a7c7a23adf9c",
+   "addOnId": "add-motor",
+   "name": "Limpeza de motor",
+   "price": 40
+  }
+ ],
+ "address": {
+  "id": "b631be44-8cc2-4d52-b60d-be18963c15ef",
+  "label": "Casa",
+  "kind": "home",
+  "street": "Rua das AcÃ¡cias",
+  "number": "142",
+  "complement": "Apto 32",
+  "district": "Vila Mariana",
+  "city": "SÃ£o Paulo",
+  "state": "SP",
+  "zip": "04020-000",
+  "lat": -23.5896,
+  "lng": -46.6357,
+  "notes": "PortÃ£o azul, ligar ao chegar",
+  "hasWaterAndPower": true,
+  "createdAt": "2026-12-11T15:30:27.281421-03:00"
+ },
+ "scheduledAt": "2026-12-14T16:00:00-03:00",
+ "price": 172.5,
+ "discount": 0,
+ "total": 172.5,
+ "priceCents": 17250,
+ "discountCents": 0,
+ "totalCents": 17250,
+ "paymentMethod": "pix",
+ "paymentStatus": "cancelled",
+ "status": "expired",
+ "kind": "on_demand",
+ "respondBy": "2026-12-14T14:17:23.692035-03:00",
+ "photos": [],
+ "items": [
+  {
+   "id": "0c09aeab-48ef-4a5f-8c7a-249df4dd4478",
+   "vehicle": {
+    "id": "11d85255-4234-4868-b87e-ba60ae6d66c3",
+    "brand": "Honda",
+    "model": "Civic",
+    "color": "Prata",
+    "plate": "ABC-1234",
+    "type": "sedan",
+    "isPrimary": true,
+    "createdAt": "2026-12-11T15:30:27.267116-03:00"
+   },
+   "service": {
+    "id": "srv-completa",
+    "name": "Lavagem Completa",
+    "description": "Externa + aspiraÃ§Ã£o e limpeza interna",
+    "durationMin": 70,
+    "basePrice": 70,
+    "icon": "sparkle"
+   },
+   "addOns": [
+    {
+     "id": "4791b6d0-ab68-45da-826e-a7c7a23adf9c",
+     "addOnId": "add-motor",
+     "name": "Limpeza de motor",
+     "price": 40
+    }
+   ],
+   "price": 120.5,
+   "priceCents": 12050
+  },
+  {
+   "id": "b0673953-56ad-4b95-83b2-1af7428b63ea",
+   "vehicle": {
+    "id": "11f7e44f-5c1e-421f-a573-b38d43dc6181",
+    "brand": "Jeep",
+    "model": "Compass",
+    "color": "Preto",
+    "plate": "SUV1A23",
+    "type": "suv",
+    "isPrimary": false,
+    "createdAt": "2026-12-14T13:16:56.671504-03:00"
+   },
+   "service": {
+    "id": "srv-simples",
+    "name": "Lavagem Simples",
+    "description": "Lavagem externa, rodas e secagem",
+    "durationMin": 40,
+    "basePrice": 40,
+    "icon": "sparkle"
+   },
+   "addOns": [],
+   "price": 52,
+   "priceCents": 5200
+  }
+ ],
+ "createdAt": "2026-12-14T13:17:23.69289-03:00",
+ "cancelledAt": "2026-12-14T14:17:52.432937-03:00",
+ "cancellationReason": "O Washer nÃ£o respondeu no prazo."
+}

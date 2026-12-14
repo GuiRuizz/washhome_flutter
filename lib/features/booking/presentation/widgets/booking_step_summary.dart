@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/address.dart';
-import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/providers.dart';
@@ -161,7 +160,7 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final method in PaymentMethod.values)
+            for (final method in ref.read(paymentRepositoryProvider).getMethods())
               ChoiceChip(
                 label: Text(method.label),
                 selected: booking.paymentMethod == method,

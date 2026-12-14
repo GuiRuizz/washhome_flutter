@@ -1,56 +1,53 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'storage/app_storage.dart';
-import '../features/auth/data/mock_auth_repository.dart';
+import 'network/api_client.dart';
+import '../features/auth/data/api_auth_repository.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
-import '../features/vehicles/data/mock_vehicle_repository.dart';
+import '../features/vehicles/data/api_vehicle_repository.dart';
 import '../features/vehicles/domain/repositories/vehicle_repository.dart';
-import '../features/addresses/data/mock_address_repository.dart';
+import '../features/addresses/data/api_address_repository.dart';
 import '../features/addresses/domain/repositories/address_repository.dart';
-import '../features/services/data/mock_service_repository.dart';
+import '../features/services/data/api_service_repository.dart';
 import '../features/services/domain/repositories/service_repository.dart';
 import '../features/services/domain/usecases/calculate_price.dart';
-import '../features/payments/data/mock_payment_repository.dart';
+import '../features/payments/data/api_payment_repository.dart';
 import '../features/payments/domain/repositories/payment_repository.dart';
-import '../features/orders/data/mock_order_repository.dart';
-import '../features/booking/data/mock_booking_repository.dart';
-import '../features/booking/domain/repositories/booking_repository.dart';
-import '../features/tracking/data/mock_tracking_repository.dart';
+import '../features/orders/data/api_order_repository.dart';
+import '../features/orders/domain/repositories/order_repository.dart';
+import '../features/tracking/data/api_tracking_repository.dart';
 import '../features/tracking/domain/repositories/tracking_repository.dart';
 
-/// Repository providers. Today they point to mock implementations; swapping
-/// them for Firebase/Supabase implementations does not change any widget.
+/// Repository providers, all backed by the Wash Home Go API.
 final appStorageProvider = Provider<AppStorage>((ref) => AppStorage());
 
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(ref.read(appStorageProvider)));
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => MockAuthRepository(ref.read(appStorageProvider)),
+  (ref) => ApiAuthRepository(ref.read(apiClientProvider), ref.read(appStorageProvider)),
 );
 
 final vehicleRepositoryProvider = Provider<VehicleRepository>(
-  (ref) => MockVehicleRepository(),
+  (ref) => ApiVehicleRepository(ref.read(apiClientProvider)),
 );
 
 final addressRepositoryProvider = Provider<AddressRepository>(
-  (ref) => MockAddressRepository(),
+  (ref) => ApiAddressRepository(ref.read(apiClientProvider)),
 );
 
 final serviceRepositoryProvider = Provider<ServiceRepository>(
-  (ref) => MockServiceRepository(),
+  (ref) => ApiServiceRepository(ref.read(apiClientProvider)),
 );
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
-  (ref) => MockPaymentRepository(),
+  (ref) => ApiPaymentRepository(ref.read(apiClientProvider)),
 );
 
-final orderRepositoryProvider = Provider<MockOrderRepository>(
-  (ref) => MockOrderRepository(),
-);
-
-final bookingRepositoryProvider = Provider<BookingRepository>(
-  (ref) => MockBookingRepository(ref.read(orderRepositoryProvider)),
+final orderRepositoryProvider = Provider<OrderRepository>(
+  (ref) => ApiOrderRepository(ref.read(apiClientProvider)),
 );
 
 final trackingRepositoryProvider = Provider<TrackingRepository>(
-  (ref) => MockTrackingRepository(ref.read(orderRepositoryProvider)),
+  (ref) => ApiTrackingRepository(ref.read(apiClientProvider)),
 );
 
 final calculatePriceProvider = Provider<CalculatePrice>((ref) => const CalculatePrice());

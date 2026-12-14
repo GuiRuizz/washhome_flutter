@@ -20,12 +20,11 @@ mas os providers manuais reduzem a dependência de `build_runner` na lógica de 
 `freezed` + `json_serializable` são usados nos modelos de domínio, conforme a especificação.
 Os arquivos `.freezed.dart`/`.g.dart` são gerados por `dart run build_runner build`.
 
-## Dados mock
+## Dados
 
-Repositórios mock mantêm estado em memória durante a sessão e são expostos via providers
-Riverpod, permitindo que a UI troque a implementação por Firebase/Supabase sem alterações.
-Preferências e sessão são persistidas em `shared_preferences`; o token (mock) vai em
-`flutter_secure_storage`. O catálogo de serviços é lido de `assets/mock/services.json`.
+Os repositórios são expostos via providers Riverpod e implementados sobre a API Go.
+Preferências e sessão são persistidas em `shared_preferences`; os tokens vão em
+`flutter_secure_storage`. O catálogo de serviços vem de `GET /catalog`.
 
 ## Localização
 
@@ -41,7 +40,7 @@ a lógica de escolha de ponto e simulação do lavador não depende do carregame
 ## Booking e sucesso
 
 O fluxo mantém um único `BookingController` com o estado dos 5 passos. A confirmação
-cria o pedido pelo repositório mock, invalida a stream de pedidos e navega para
+cria o pedido pela API, invalida a stream de pedidos e navega para
 `/booking/success/:orderId`. A tela de sucesso usa animações implícitas do próprio
 Flutter (sem dependência extra) e redireciona automaticamente para o tracking após
 alguns segundos, mantendo botões explícitos para os casos em que o usuário queira
@@ -69,6 +68,14 @@ O `RouterRefresh` do go_router passou a escutar também `splashControllerProvide
 ele reagia apenas a auth e onboarding; no Chrome esses providers podiam resolver antes do
 timer de 1,8 s do splash e o redirect nunca era reavaliado, deixando o app preso na tela
 inicial. Agora qualquer mudança no estado do splash notifica o roteador.
+
+## Integração com washhome_go
+
+Foi adicionada uma camada `ApiClient` baseada em Dio (`lib/core/network`) e repositórios `api_*` por feature.
+A URL vem de `--dart-define=API_BASE_URL=...` (padrão `http://localhost:8080/api/v1`). Os
+repositórios mock foram removidos: o app fala só com a API Go (`/api/v1`, envelope `{data: ...}`),
+como o web, para não manter duas versões de cada regra.
+Tokens de acesso/refresh ficam no `flutter_secure_storage`; o client tenta refresh automático em 401.
 
 ## Tela temporária removida
 

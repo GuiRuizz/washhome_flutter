@@ -226,7 +226,9 @@ class _OrderSummaryCard extends StatelessWidget {
         children: [
           _row(context, 'Pedido', order.id),
           const SizedBox(height: 12),
-          _row(context, 'Serviço', order.service.name),
+          _row(context, 'Serviço', order.title),
+          const SizedBox(height: 12),
+          _row(context, order.items.length > 1 ? 'Carros' : 'Carro', order.vehiclesLabel),
           const SizedBox(height: 12),
           _row(context, 'Agendado', Formatters.dateTime(order.scheduledAt)),
           const Divider(height: 24),

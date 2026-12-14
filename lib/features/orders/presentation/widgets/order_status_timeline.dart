@@ -17,10 +17,10 @@ class OrderStatusTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (status == OrderStatus.cancelled) {
+    if (status == OrderStatus.cancelled || status == OrderStatus.expired) {
       return _buildRow(
         context: context,
-        label: 'Pedido cancelado',
+        label: status == OrderStatus.expired ? 'Ninguém aceitou a tempo' : 'Pedido cancelado',
         done: true,
         current: true,
         color: AppColors.error,

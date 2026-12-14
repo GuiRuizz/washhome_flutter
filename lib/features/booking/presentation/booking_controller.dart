@@ -39,7 +39,7 @@ class BookingController extends Notifier<BookingState> {
         scheduled.day,
         scheduled.hour,
       ),
-      paymentMethod: order.paymentMethod,
+      paymentMethod: order.paymentMethod == PaymentMethod.cash ? PaymentMethod.pix : order.paymentMethod,
     );
   }
 
@@ -153,7 +153,7 @@ class BookingController extends Notifier<BookingState> {
         couponCode: state.couponApplied ? state.couponCode : null,
         createdAt: DateTime.now(),
       );
-      final created = await ref.read(bookingRepositoryProvider).confirmOrder(order);
+      final created = await ref.read(orderRepositoryProvider).createOrder(order);
       ref.invalidate(ordersStreamProvider);
       state = state.copyWith(submitting: false);
       return created;

@@ -19,6 +19,7 @@ class AppStorage {
   static const _notificationsKey = 'notifications_enabled';
   static const _userKey = 'current_user';
   static const _tokenKey = 'auth_token';
+  static const _refreshTokenKey = 'refresh_token';
 
   Future<SharedPreferences> get prefs async =>
       _preferences ?? await SharedPreferences.getInstance();
@@ -73,8 +74,19 @@ class AppStorage {
     }
   }
 
+  Future<String?> getRefreshToken() => _secure.read(key: _refreshTokenKey);
+
+  Future<void> setRefreshToken(String? token) async {
+    if (token == null) {
+      await _secure.delete(key: _refreshTokenKey);
+    } else {
+      await _secure.write(key: _refreshTokenKey, value: token);
+    }
+  }
+
   Future<void> clearSession() async {
     await setCurrentUser(null);
     await setToken(null);
+    await setRefreshToken(null);
   }
 }

@@ -1,0 +1,115 @@
+import 'dart:async';
+
+import '../../../core/domain/entities/order.dart';
+import '../../../core/network/api_client.dart';
+import '../domain/repositories/order_repository.dart';
+
+class ApiOrderRepository implements OrderRepository {
+  ApiOrderRepository(this._api);
+
+  final ApiClient _api;
+  final _controller = StreamController<List<Order>>.broadcast();
+  List<Order> _cache = const [];
+  Timer? _timer;
+
+  @override
+  Stream<List<Order>> watchOrders() async* {
+    yield await getOrders();
+    _ensurePolling();
+    yield* _controller.stream;
+  }
+
+  void _ensurePolling() {
+    _timer ??= Timer.periodic(const Duration(seconds: 10), (_) async {
+      try {
+        await getOrders();
+      } catch (_) {}
+    });
+  }
+
+  @override
+  Future<List<Order>> getOrders() async {
+    final data = await _api.get('/orders');
+    final list = (data as List)
+        .map((e) => Order.fromJson((e as Map).cast<String, dynamic>()))
+        .toList();
+    _cache = list;
+    if (!_controller.isClosed) _controller.add(list);
+    return list;
+  }
+
+  @override
+  Future<Order?> getOrder(String id) async {
+    try {
+      final data = await _api.get('/orders/$id');
+      final order = Order.fromJson((data as Map).cast<String, dynamic>());
+      _upsert(order);
+      return order;
+    } catch (_) {
+      for (final order in _cache) {
+        if (order.id == id) return order;
+      }
+      return null;
+    }
+  }
+
+  @override
+  Future<Order> createOrder(Order order) async {
+    final data = await _api.post('/orders', body: {
+      'vehicleId': order.vehicle.id,
+      'addressId': order.address.id,
+      'serviceId': order.service.id,
+      'addOnIds': order.addOns.map((a) => a.id).toList(),
+      'scheduledAt': order.scheduledAt.toUtc().toIso8601String(),
+      'paymentMethod': order.paymentMethod.value,
+      if (order.couponCode != null && order.couponCode!.isNotEmpty)
+        'couponCode': order.couponCode,
+    }, auth: true);
+    final created = Order.fromJson((data as Map).cast<String, dynamic>());
+    _upsert(created);
+    return created;
+  }
+
+  @override
+  Future<Order> updateOrder(Order order) async {
+    // Generic update is not exposed by the API; refresh from server.
+    return (await getOrder(order.id)) ?? order;
+  }
+
+  @override
+  Future<void> addReview(String orderId, Review review) async {
+    await _api.post('/orders/$orderId/review', body: {
+      'rating': review.rating,
+      'tags': review.tags,
+      'comment': review.comment ?? '',
+    }, auth: true);
+  }
+
+  @override
+  Future<Review?> getReview(String orderId) async {
+    try {
+      final data = await _api.get('/orders/$orderId/review');
+      return Review.fromJson((data as Map).cast<String, dynamic>());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> advanceStatuses() async {
+    // Server controls status transitions.
+    await getOrders();
+  }
+
+  void _upsert(Order order) {
+    final list = List<Order>.from(_cache);
+    final index = list.indexWhere((o) => o.id == order.id);
+    if (index >= 0) {
+      list[index] = order;
+    } else {
+      list.insert(0, order);
+    }
+    _cache = list;
+    if (!_controller.isClosed) _controller.add(list);
+  }
+}

@@ -68,7 +68,8 @@ class OrdersPage extends ConsumerWidget {
               ? order.status.isActive
               : status == null
                   ? true
-                  : order.status == status,
+                  : order.status == status ||
+                      (status == OrderStatus.cancelled && order.status == OrderStatus.expired),
         )
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));

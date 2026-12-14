@@ -46,13 +46,51 @@ abstract class Order with _$Order {
     @Default(0.0) double discount,
     required double total,
     required PaymentMethod paymentMethod,
+    @Default('pending') String paymentStatus,
     @Default(OrderStatus.requested) OrderStatus status,
     Washer? washer,
     required DateTime createdAt,
     String? couponCode,
+    /// Every car of the order; vehicle/service above repeat the first one.
+    @Default(<OrderItem>[]) List<OrderItem> items,
+    /// `scheduled` or `on_demand`.
+    @Default('scheduled') String kind,
+    /// While requested: when the order expires if no Washer accepts it.
+    DateTime? respondBy,
+    String? cancellationReason,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
+}
+
+@freezed
+abstract class OrderItem with _$OrderItem {
+  const factory OrderItem({
+    required String id,
+    required Vehicle vehicle,
+    required WashService service,
+    @Default(<AddOn>[]) List<AddOn> addOns,
+    required double price,
+  }) = _OrderItem;
+
+  factory OrderItem.fromJson(Map<String, dynamic> json) => _$OrderItemFromJson(json);
+}
+
+extension OrderX on Order {
+  bool get isOnDemand => kind == 'on_demand';
+
+  /// Headline: the service, or how many cars the order has.
+  String get title => items.length > 1 ? 'Lavagem de ${items.length} carros' : service.name;
+
+  /// The order's cars on one line.
+  String get vehiclesLabel => items.length > 1
+      ? items.map((i) => i.vehicle.displayName).join(', ')
+      : '${vehicle.displayName} · ${vehicle.plate}';
+}
+
+extension OrderItemX on OrderItem {
+  /// "Lavagem Completa + Limpeza de motor".
+  String get serviceLabel => [service.name, ...addOns.map((a) => a.name)].join(' + ');
 }
 
 @freezed
