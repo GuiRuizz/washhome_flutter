@@ -11,7 +11,13 @@ abstract class User with _$User {
     required String email,
     required String phone,
     String? photoUrl,
+    /// customer, provider (Washer), admin or sponsor.
+    @Default('customer') String role,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+}
+
+extension UserX on User {
+  bool get isWasher => role == 'provider';
 }

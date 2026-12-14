@@ -83,6 +83,8 @@ class WHButton extends StatelessWidget {
     );
 
     return Semantics(
+      // Own node: inside a card it must stay a separate, tappable button.
+      container: true,
       button: true,
       enabled: enabled,
       label: label,

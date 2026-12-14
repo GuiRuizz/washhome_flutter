@@ -62,6 +62,9 @@ abstract class Order with _$Order {
     String? completionCode,
     /// Before (customer) and after (Washer) evidence photos.
     @Default(<ServicePhoto>[]) List<ServicePhoto> photos,
+    /// Washer only, while washing. 0 = code locked, support review only.
+    int? completionAttemptsLeft,
+    CompletionDispute? completionDispute,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
@@ -93,6 +96,23 @@ abstract class ServicePhoto with _$ServicePhoto {
   }) = _ServicePhoto;
 
   factory ServicePhoto.fromJson(Map<String, dynamic> json) => _$ServicePhotoFromJson(json);
+}
+
+/// Washer asked support to finish the order without the customer's code.
+@freezed
+abstract class CompletionDispute with _$CompletionDispute {
+  const factory CompletionDispute({
+    required String id,
+    /// pending, approved, rejected or closed.
+    required String status,
+    @Default('') String reason,
+    String? reviewNote,
+    required DateTime createdAt,
+    /// API paths, like ServicePhoto.url.
+    @Default(<String>[]) List<String> photos,
+  }) = _CompletionDispute;
+
+  factory CompletionDispute.fromJson(Map<String, dynamic> json) => _$CompletionDisputeFromJson(json);
 }
 
 extension OrderX on Order {

@@ -8,6 +8,7 @@ abstract interface class AuthRepository {
     required String email,
     required String phone,
     required String password,
+    bool asWasher = false,
   });
   Future<void> forgotPassword(String email);
   Future<User> updateProfile(User user);
