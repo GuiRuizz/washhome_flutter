@@ -16,6 +16,11 @@ class AuthController extends AsyncNotifier<User?> {
     );
   }
 
+  Future<void> loginWithGoogle(String idToken) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => ref.read(authRepositoryProvider).loginWithGoogle(idToken));
+  }
+
   Future<void> register({
     required String name,
     required String email,
