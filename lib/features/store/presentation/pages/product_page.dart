@@ -89,7 +89,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
           ),
         const SizedBox(height: 16),
         if (product.sponsored)
-          Text('Patrocinado', style: theme.textTheme.labelSmall?.copyWith(color: AppColors.warning)),
+          const SponsoredBadge(),
         Text(product.name, style: theme.textTheme.titleLarge),
         Text(
           [if (product.brand.isNotEmpty) product.brand, 'Cód. ${product.sku}', ?product.sellerName].join(' · '),

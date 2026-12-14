@@ -34,7 +34,7 @@ class WHAppBar extends StatelessWidget implements PreferredSizeWidget {
               button: true,
               label: 'Voltar',
               child: IconButton(
-                icon: Icon(PhosphorIcons.caretLeft),
+                icon: Icon(PhosphorIcons.arrowLeft),
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
               ),
             )

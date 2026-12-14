@@ -69,23 +69,6 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
       appBar: WHAppBar(
         title: 'Olá, $name',
         showBack: false,
-        actions: [
-          IconButton(
-            tooltip: 'Loja',
-            icon: const Icon(Icons.storefront_outlined),
-            onPressed: () => context.push('/store'),
-          ),
-          IconButton(
-            tooltip: 'Carteira',
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            onPressed: () => context.go('/washer/wallet'),
-          ),
-          IconButton(
-            tooltip: 'Perfil',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.go('/profile'),
-          ),
-        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async => refreshWasher(ref),

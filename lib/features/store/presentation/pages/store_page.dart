@@ -41,6 +41,7 @@ class _StorePageState extends ConsumerState<StorePage> {
     return Scaffold(
       appBar: WHAppBar(
         title: 'Loja',
+        showBack: false,
         actions: [
           IconButton(
             tooltip: 'Minhas compras',
@@ -195,7 +196,7 @@ class _ProductTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (product.sponsored)
-                    Text('Patrocinado', style: theme.textTheme.labelSmall?.copyWith(color: AppColors.warning)),
+                    const SponsoredBadge(),
                   Text(product.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
                   if (product.brand.isNotEmpty) Text(product.brand, style: theme.textTheme.bodySmall),
                   const Spacer(),

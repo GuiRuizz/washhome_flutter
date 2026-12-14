@@ -75,7 +75,7 @@ class _VehicleOption extends ConsumerWidget {
             children: [
               Icon(
                 selected ? PhosphorIcons.checkSquare : PhosphorIcons.square,
-                color: AppColors.primary,
+                color: AppColors.primaryOn(context),
               ),
               const SizedBox(width: 14),
               Expanded(

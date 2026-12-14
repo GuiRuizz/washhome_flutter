@@ -7,7 +7,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/domain/entities/order.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../orders/presentation/orders_stream.dart';
@@ -130,22 +129,21 @@ class _BookingSuccessPageState extends ConsumerState<BookingSuccessPage>
                   child: ScaleTransition(
                     scale: _scale,
                     child: Container(
-                      width: 128,
-                      height: 128,
+                      width: 80,
+                      height: 80,
+                      // Green check with a soft ring, as the web's success page.
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: AppGradients.metal,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.28),
-                            blurRadius: 28,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        color: AppColors.success,
+                        border: Border.all(
+                          color: AppColors.success.withValues(alpha: 0.15),
+                          width: 8,
+                          strokeAlign: BorderSide.strokeAlignOutside,
+                        ),
                       ),
                       child: Icon(
                         PhosphorIcons.check,
-                        size: 68,
+                        size: 40,
                         color: AppColors.white,
                       ),
                     ),

@@ -77,7 +77,7 @@ class ServicesPage extends ConsumerWidget {
                       trailing: Text(
                         '+ ${Formatters.currency(addOn.price)}',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.primaryOn(context),
                             ),
                       ),
                     ),

@@ -3,149 +3,108 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/wh_button.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/wh_logo.dart';
+import '../../../../core/widgets/wh_waterline.dart';
 import 'onboarding_controller.dart';
 
-class OnboardingPage extends ConsumerStatefulWidget {
+/// First launch: the web's auth panel (ink, headline, three highlights) on
+/// one screen instead of a carousel.
+class OnboardingPage extends ConsumerWidget {
   const OnboardingPage({super.key});
 
-  @override
-  ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
-}
-
-class _OnboardingPageState extends ConsumerState<OnboardingPage> {
-  final _pageController = PageController();
-  int _current = 0;
-
-  static final List<({IconData icon, String titleKey, String bodyKey})> _pages = [
-    (icon: PhosphorIcons.car, titleKey: 'onboarding1Title', bodyKey: 'onboarding1Body'),
+  static final _highlights = [
     (
-      icon: PhosphorIcons.calendarBlank,
-      titleKey: 'onboarding2Title',
-      bodyKey: 'onboarding2Body'
+      icon: PhosphorIcons.sparkle,
+      title: 'Lavagem onde você estiver',
+      text: 'Escolha o serviço e o Washer vai até sua casa ou trabalho.',
     ),
-    (icon: PhosphorIcons.mapPin, titleKey: 'onboarding3Title', bodyKey: 'onboarding3Body'),
+    (
+      icon: PhosphorIcons.calendarCheck,
+      title: 'Agende em poucos passos',
+      text: 'Veículo, serviço, endereço, horário e pronto.',
+    ),
+    (
+      icon: PhosphorIcons.mapTrifold,
+      title: 'Acompanhe em tempo real',
+      text: 'Veja o status do pedido e a posição do Washer no mapa.',
+    ),
   ];
 
-  Future<void> _finish() async {
-    await ref.read(onboardingControllerProvider.notifier).complete();
-    if (mounted) context.go('/auth/login');
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    Future<void> finish() async {
+      await ref.read(onboardingControllerProvider.notifier).complete();
+      if (context.mounted) context.go('/auth/login');
+    }
+
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: Text(l10n.skip),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _pages.length,
-                onPageChanged: (index) => setState(() => _current = index),
-                itemBuilder: (context, index) {
-                  final item = _pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 124,
-                          height: 124,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.10),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.25),
+      backgroundColor: AppColors.ink,
+      body: Stack(
+        children: [
+          const Positioned(right: -330, bottom: -380, child: WHWaterline(size: 700)),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const WHLogo(onDark: true),
+                  const Spacer(),
+                  Text(
+                    'Seu carro limpo, sem sair do lugar.',
+                    style: theme.textTheme.displayLarge?.copyWith(color: AppColors.white, fontSize: 36),
+                  ),
+                  const SizedBox(height: 36),
+                  for (final h in _highlights)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                              border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+                            ),
+                            child: Icon(h.icon, size: 20, color: AppColors.signal),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(h.title, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.white)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  h.text,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.white.withValues(alpha: 0.65),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Icon(item.icon, size: 56, color: AppColors.primary),
-                        ),
-                        const SizedBox(height: 40),
-                        Text(
-                          _title(l10n, item.titleKey),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(fontSize: 26),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _title(l10n, item.bodyKey),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pages.length, (index) {
-                final active = index == _current;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.primary : AppColors.borderLight,
-                    borderRadius: BorderRadius.circular(999),
+                  const Spacer(),
+                  WHButton(
+                    label: 'Começar',
+                    icon: Icon(PhosphorIcons.arrowRight, size: 18, color: AppColors.white),
+                    onPressed: finish,
                   ),
-                );
-              }),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-              child: WHButton(
-                label: _current == _pages.length - 1 ? l10n.getStarted : l10n.next,
-                icon: Icon(
-                  PhosphorIcons.arrowRight,
-                  size: 18,
-                  color: AppColors.white,
-                ),
-                onPressed: () {
-                  if (_current == _pages.length - 1) {
-                    _finish();
-                  } else {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                    );
-                  }
-                },
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  /// The generated localizations class exposes getters, looked up dynamically here.
-  String _title(AppLocalizations l10n, String key) {
-    return switch (key) {
-      'onboarding1Title' => l10n.onboarding1Title,
-      'onboarding1Body' => l10n.onboarding1Body,
-      'onboarding2Title' => l10n.onboarding2Title,
-      'onboarding2Body' => l10n.onboarding2Body,
-      'onboarding3Title' => l10n.onboarding3Title,
-      _ => l10n.onboarding3Body,
-    };
   }
 }
