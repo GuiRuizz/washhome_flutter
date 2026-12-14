@@ -259,6 +259,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     label: 'Serviços',
                     onTap: () => context.go('/services'),
                   ),
+                  _Shortcut(
+                    icon: PhosphorIcons.storefront,
+                    label: 'Loja',
+                    onTap: () => context.push('/store'),
+                  ),
                 ]),
               ),
             ),
