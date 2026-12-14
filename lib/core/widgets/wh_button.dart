@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
+import '../theme/app_theme.dart';
 
-enum WHButtonStyle { primary, secondary, text, destructive }
+/// primary: blue fill. signal: yellow fill, only for booking CTAs (as on the
+/// web). secondary: outlined. text: no fill. destructive: red tint.
+enum WHButtonStyle { primary, signal, secondary, text, destructive }
 
 class WHButton extends StatelessWidget {
   const WHButton({
@@ -13,7 +15,7 @@ class WHButton extends StatelessWidget {
     this.icon,
     this.loading = false,
     this.expanded = true,
-    this.height = 56,
+    this.height = 48,
   });
 
   final String label;
@@ -30,8 +32,9 @@ class WHButton extends StatelessWidget {
     final enabled = onPressed != null && !loading;
     final foreground = switch (style) {
       WHButtonStyle.primary => AppColors.white,
+      WHButtonStyle.signal => AppColors.ink,
       WHButtonStyle.secondary => theme.colorScheme.onSurface,
-      WHButtonStyle.text => AppColors.primary,
+      WHButtonStyle.text => AppColors.primaryOn(context),
       WHButtonStyle.destructive => AppColors.error,
     };
 
@@ -40,7 +43,7 @@ class WHButton extends StatelessWidget {
       width: expanded ? double.infinity : null,
       child: Material(
         color: AppColors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? onPressed : null,
@@ -94,31 +97,25 @@ class WHButton extends StatelessWidget {
 
   BoxDecoration _decoration(ThemeData theme, bool enabled) {
     final isDark = theme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(AppTheme.radiusControl);
+    final shadow = [BoxShadow(color: AppColors.ink.withValues(alpha: 0.06), blurRadius: 2, offset: const Offset(0, 1))];
+    // Disabled buttons fade like the web (opacity 50%) instead of turning grey.
+    double a(double alpha) => enabled ? alpha : alpha * 0.5;
     switch (style) {
       case WHButtonStyle.primary:
-        return BoxDecoration(
-          gradient: enabled ? AppGradients.metal : null,
-          color: enabled ? null : (isDark ? AppColors.borderDark : AppColors.borderLight),
-          borderRadius: BorderRadius.circular(14),
-        );
+        return BoxDecoration(color: AppColors.primary.withValues(alpha: a(1)), borderRadius: radius, boxShadow: shadow);
+      case WHButtonStyle.signal:
+        return BoxDecoration(color: AppColors.signal.withValues(alpha: a(1)), borderRadius: radius, boxShadow: shadow);
       case WHButtonStyle.secondary:
         return BoxDecoration(
-          color: AppColors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: enabled
-                ? (isDark ? AppColors.borderDark : AppColors.borderLight)
-                : (isDark ? AppColors.surfaceDarkElevated : AppColors.surfaceLight),
-          ),
+          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          borderRadius: radius,
+          border: Border.all(color: (isDark ? AppColors.borderDark : AppColors.borderLight).withValues(alpha: a(1))),
         );
       case WHButtonStyle.text:
         return const BoxDecoration();
       case WHButtonStyle.destructive:
-        return BoxDecoration(
-          color: AppColors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.error.withValues(alpha: enabled ? 0.6 : 0.2)),
-        );
+        return BoxDecoration(color: AppColors.error.withValues(alpha: a(0.1)), borderRadius: radius);
     }
   }
 }

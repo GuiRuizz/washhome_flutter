@@ -40,13 +40,13 @@ class WHServiceCard extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(PhosphorIcons.sparkle, color: AppColors.primary, size: 20),
+                    child: Icon(PhosphorIcons.sparkle, color: AppColors.primaryOn(context), size: 20),
                   ),
                   const Spacer(),
                   Text(
                     Formatters.currency(price),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.primaryOn(context),
                         ),
                   ),
                 ],

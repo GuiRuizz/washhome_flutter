@@ -43,8 +43,9 @@ class WHTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 8),
+          // Label above the field, as the web's Field.
+          Text(label!, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+          const SizedBox(height: 6),
         ],
         TextFormField(
           controller: controller,
@@ -58,7 +59,7 @@ class WHTextField extends StatelessWidget {
           enabled: enabled,
           autofocus: autofocus,
           textInputAction: textInputAction,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(context).textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: hint,
             prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),

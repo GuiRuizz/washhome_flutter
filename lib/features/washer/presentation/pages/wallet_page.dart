@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/api_client.dart';
@@ -30,7 +29,7 @@ class WalletPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletProvider);
     return Scaffold(
-      appBar: WHAppBar(title: 'Carteira', onBack: () => context.go('/washer')),
+      appBar: WHAppBar(title: 'Carteira', showBack: false),
       body: switch (wallet) {
         AsyncData(:final value) => RefreshIndicator(
             onRefresh: () async => ref.invalidate(walletProvider),

@@ -47,7 +47,7 @@ class BookingStepAddress extends ConsumerWidget {
                                 selected == address.id
                                     ? PhosphorIcons.checkCircle
                                     : PhosphorIcons.mapPin,
-                                color: AppColors.primary,
+                                color: AppColors.primaryOn(context),
                               ),
                               const SizedBox(width: 14),
                               Expanded(

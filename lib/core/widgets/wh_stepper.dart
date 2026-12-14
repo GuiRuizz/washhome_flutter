@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 
 class WHStepper extends StatelessWidget {
   const WHStepper({
@@ -55,7 +54,7 @@ class WHStepper extends StatelessWidget {
                   widthFactor: progress,
                   child: Container(
                     decoration: BoxDecoration(
-                      gradient: AppGradients.metalHorizontal,
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),

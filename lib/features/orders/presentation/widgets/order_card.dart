@@ -56,7 +56,7 @@ class OrderCard extends StatelessWidget {
               Icon(
                 PhosphorIcons.calendarBlank,
                 size: 16,
-                color: AppColors.primary,
+                color: AppColors.primaryOn(context),
               ),
               const SizedBox(width: 6),
               Text(
@@ -71,7 +71,7 @@ class OrderCard extends StatelessWidget {
               Icon(
                 PhosphorIcons.mapPin,
                 size: 16,
-                color: AppColors.primary,
+                color: AppColors.primaryOn(context),
               ),
               const SizedBox(width: 6),
               Expanded(

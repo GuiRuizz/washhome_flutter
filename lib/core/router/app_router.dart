@@ -153,15 +153,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // Tabs shown by role in MainShell (MainShell.tabsFor).
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/store', builder: (context, state) => const StorePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/washer', builder: (context, state) => const WasherHomePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/washer/wallet', builder: (context, state) => const WalletPage())],
+          ),
         ],
       ),
-      GoRoute(path: '/washer', builder: (context, state) => const WasherHomePage()),
-      GoRoute(path: '/washer/wallet', builder: (context, state) => const WalletPage()),
       GoRoute(
         path: '/washer/jobs/:orderId',
         builder: (context, state) => WasherJobPage(orderId: state.pathParameters['orderId']!),
       ),
-      GoRoute(path: '/store', builder: (context, state) => const StorePage()),
       GoRoute(
         path: '/store/products/:slug',
         builder: (context, state) => ProductPage(slug: state.pathParameters['slug']!),

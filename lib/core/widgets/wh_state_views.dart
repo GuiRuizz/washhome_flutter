@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'wh_button.dart';
 
 /// Minimal empty state: a thin icon plus a short message, no illustrations.
@@ -26,12 +27,21 @@ class WHEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon ?? PhosphorIcons.circleNotch, size: 48, color: AppColors.primaryLight),
-            const SizedBox(height: 16),
+            // Icon in a tinted tile, as the web's EmptyState.
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              ),
+              child: Icon(icon ?? PhosphorIcons.sparkle, size: 24, color: AppColors.primaryOn(context)),
+            ),
+            const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 20),

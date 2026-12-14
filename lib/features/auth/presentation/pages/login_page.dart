@@ -65,18 +65,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   children: [
                     const WHLogo(),
                     const SizedBox(height: 40),
-                    Text('Bem-vindo de volta', style: Theme.of(context).textTheme.titleLarge),
+                    Text('Bem-vindo de volta', style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 8),
                     Text(
-                      'Entre para solicitar sua próxima lavagem.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                          ),
+                      'Entre para agendar e acompanhar suas lavagens.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 15),
                     ),
                     const SizedBox(height: 32),
                     WHTextField(
                       label: l10n.email,
                       hint: 'voce@email.com',
+                      prefixIcon: Icons.mail_outline,
                       keyboardType: TextInputType.emailAddress,
                       controller: _email,
                       validator: Validators.email,
@@ -85,6 +84,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     WHTextField(
                       label: l10n.password,
                       hint: '••••••',
+                      prefixIcon: Icons.lock_outline,
                       controller: _password,
                       obscureText: _obscure,
                       validator: Validators.password,
@@ -131,7 +131,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       'Demo: demo@washhome.com / 123456',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.primaryOn(context),
                           ),
                     ),
                   ],

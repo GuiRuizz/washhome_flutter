@@ -14,7 +14,7 @@ class WHShimmer extends StatelessWidget {
     if (!enabled) return child;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.surfaceDarkElevated : AppColors.surfaceLight,
+      baseColor: isDark ? AppColors.surfaceDarkElevated : AppColors.elevatedLight,
       highlightColor: isDark ? AppColors.borderDark : AppColors.borderLight,
       child: child,
     );
@@ -33,7 +33,7 @@ class WHShimmerCard extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         gradient: isDark ? AppGradients.shimmerDark : AppGradients.shimmerLight,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }

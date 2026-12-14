@@ -108,3 +108,21 @@ class QuantityStepper extends StatelessWidget {
     );
   }
 }
+
+/// Yellow "Patrocinado" pill, as on the web.
+class SponsoredBadge extends StatelessWidget {
+  const SponsoredBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: AppColors.signal, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        'Patrocinado',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700, fontSize: 11),
+      ),
+    );
+  }
+}

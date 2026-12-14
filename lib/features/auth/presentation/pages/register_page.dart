@@ -71,7 +71,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Crie sua conta', style: Theme.of(context).textTheme.titleLarge),
+                    Text('Crie sua conta', style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 8),
                     Text(
                       'Leva menos de um minuto.',
