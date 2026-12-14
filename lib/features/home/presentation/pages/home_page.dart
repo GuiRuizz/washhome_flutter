@@ -367,7 +367,7 @@ class _ActiveOrderCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Hoje · ${Formatters.dateTime(order.scheduledAt)}',
+            order.isOnDemand ? 'Lavagem imediata' : Formatters.dateTime(order.scheduledAt),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),

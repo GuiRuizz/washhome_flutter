@@ -10,7 +10,9 @@ import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_state_views.dart';
 import '../../../services/presentation/catalog_controller.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
+import '../../../../core/widgets/wh_chip.dart';
 import '../booking_controller.dart';
+import '../booking_quote.dart';
 
 class BookingStepService extends ConsumerWidget {
   const BookingStepService({super.key});
@@ -20,13 +22,12 @@ class BookingStepService extends ConsumerWidget {
     final catalog = ref.watch(catalogControllerProvider);
     final booking = ref.watch(bookingControllerProvider);
     final vehicles = ref.watch(vehiclesControllerProvider).value ?? <Vehicle>[];
-    final vehicle = vehicles.isEmpty
-        ? null
-        : vehicles.firstWhere(
-            (v) => v.id == booking.vehicleId,
-            orElse: () => vehicles.first,
-          );
     final calculate = ref.read(calculatePriceProvider);
+    final quote = quoteBooking(booking, vehicles, catalog.value, calculate);
+    if (quote.lines.isEmpty) return const WHEmptyState(message: 'Escolha um veículo primeiro');
+    final active = booking.activeCar.clamp(0, quote.lines.length - 1);
+    final line = quote.lines[active];
+    final vehicle = line.vehicle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -34,10 +35,28 @@ class BookingStepService extends ConsumerWidget {
         Text('Escolha o serviço', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 6),
         Text(
-          'Você pode adicionar serviços extras na próxima etapa do resumo.',
+          quote.lines.length > 1
+              ? 'Escolha o serviço de cada carro. Toque no carro para trocar.'
+              : 'Escolha o serviço e, se quiser, adicionais.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        if (quote.lines.length > 1) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < quote.lines.length; i++)
+                WHChip(
+                  label: '${quote.lines[i].vehicle?.displayName ?? 'Carro'}'
+                      '${quote.lines[i].price == null ? '' : ' · ${Formatters.currency(quote.lines[i].price!)}'}',
+                  selected: i == active,
+                  onSelected: () => ref.read(bookingControllerProvider.notifier).setActiveCar(i),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
         switch (catalog) {
           AsyncData(:final value) => Column(
               children: [
@@ -48,12 +67,12 @@ class BookingStepService extends ConsumerWidget {
                       onTap: () => ref
                           .read(bookingControllerProvider.notifier)
                           .selectService(service.id),
-                      borderColor: booking.serviceId == service.id ? AppColors.primary : null,
+                      borderColor: line.car.serviceId == service.id ? AppColors.primary : null,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
-                            booking.serviceId == service.id
+                            line.car.serviceId == service.id
                                 ? PhosphorIcons.checkCircle
                                 : PhosphorIcons.sparkle,
                             color: AppColors.primary,
@@ -85,7 +104,7 @@ class BookingStepService extends ConsumerWidget {
                 const SizedBox(height: 8),
                 for (final addOn in value.addOns)
                   CheckboxListTile(
-                    value: booking.addOnIds.contains(addOn.id),
+                    value: line.car.addOnIds.contains(addOn.id),
                     onChanged: (_) => ref
                         .read(bookingControllerProvider.notifier)
                         .toggleAddOn(addOn.id),
