@@ -26,6 +26,12 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/splash/presentation/splash_controller.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
+import '../../features/store/presentation/pages/cart_page.dart';
+import '../../features/store/presentation/pages/checkout_page.dart';
+import '../../features/store/presentation/pages/product_page.dart';
+import '../../features/store/presentation/pages/store_order_page.dart';
+import '../../features/store/presentation/pages/store_orders_page.dart';
+import '../../features/store/presentation/pages/store_page.dart';
 import '../../features/washer/presentation/pages/wallet_page.dart';
 import '../../features/washer/presentation/pages/washer_home_page.dart';
 import '../../features/washer/presentation/pages/washer_job_page.dart';
@@ -86,7 +92,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     if (isAuthRoute) return home();
     // Washers only see their area and the profile; customers never see it.
     final washerRoute = location.startsWith('/washer');
-    final shared = location.startsWith('/profile') || location.startsWith('/info');
+    // Washers also buy in the store, which needs a delivery address.
+    final shared = ['/profile', '/info', '/store', '/addresses'].any(location.startsWith);
     if (auth.value!.isWasher) return washerRoute || shared ? null : '/washer';
     return washerRoute ? '/home' : null;
   }
@@ -154,6 +161,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/washer/jobs/:orderId',
         builder: (context, state) => WasherJobPage(orderId: state.pathParameters['orderId']!),
       ),
+      GoRoute(path: '/store', builder: (context, state) => const StorePage()),
+      GoRoute(
+        path: '/store/products/:slug',
+        builder: (context, state) => ProductPage(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(path: '/store/cart', builder: (context, state) => const CartPage()),
+      GoRoute(path: '/store/checkout', builder: (context, state) => const CheckoutPage()),
+      GoRoute(path: '/store/orders', builder: (context, state) => const StoreOrdersPage()),
+      GoRoute(
+        path: '/store/orders/:orderId',
+        builder: (context, state) => StoreOrderPage(orderId: state.pathParameters['orderId']!),
+      ),
       GoRoute(
         path: '/vehicles',
         builder: (context, state) => const VehiclesPage(),
@@ -175,6 +194,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/addresses/new',
         builder: (context, state) => AddressFormPage(
           addressId: state.uri.queryParameters['edit'],
+          returnTo: state.uri.queryParameters['returnTo'],
         ),
       ),
       GoRoute(

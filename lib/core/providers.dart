@@ -16,6 +16,8 @@ import '../features/orders/data/api_order_repository.dart';
 import '../features/orders/domain/repositories/order_repository.dart';
 import '../features/tracking/data/api_tracking_repository.dart';
 import '../features/tracking/domain/repositories/tracking_repository.dart';
+import '../features/store/data/api_store_repository.dart';
+import '../features/store/domain/repositories/store_repository.dart';
 import '../features/washer/data/api_washer_repository.dart';
 import '../features/washer/domain/repositories/washer_repository.dart';
 
@@ -54,6 +56,10 @@ final trackingRepositoryProvider = Provider<TrackingRepository>(
 
 final washerRepositoryProvider = Provider<WasherRepository>(
   (ref) => ApiWasherRepository(ref.read(apiClientProvider)),
+);
+
+final storeRepositoryProvider = Provider<StoreRepository>(
+  (ref) => ApiStoreRepository(ref.read(apiClientProvider)),
 );
 
 final calculatePriceProvider = Provider<CalculatePrice>((ref) => const CalculatePrice());

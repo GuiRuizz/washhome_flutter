@@ -71,6 +71,11 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
         showBack: false,
         actions: [
           IconButton(
+            tooltip: 'Loja',
+            icon: const Icon(Icons.storefront_outlined),
+            onPressed: () => context.push('/store'),
+          ),
+          IconButton(
             tooltip: 'Carteira',
             icon: const Icon(Icons.account_balance_wallet_outlined),
             onPressed: () => context.go('/washer/wallet'),

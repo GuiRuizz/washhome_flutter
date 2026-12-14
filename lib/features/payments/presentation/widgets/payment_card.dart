@@ -13,6 +13,23 @@ import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_chip.dart';
 
+/// PaymentSheet only exists on Android and iOS.
+bool get nativePaymentSheet =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
+/// Opens Stripe's PaymentSheet; throws StripeException (Canceled when closed).
+Future<void> presentPaymentSheet({required String clientSecret, required String publishableKey}) async {
+  stripe.Stripe.publishableKey = publishableKey;
+  await stripe.Stripe.instance.applySettings();
+  await stripe.Stripe.instance.initPaymentSheet(
+    paymentSheetParameters: stripe.SetupPaymentSheetParameters(
+      paymentIntentClientSecret: clientSecret,
+      merchantDisplayName: 'Wash Home',
+    ),
+  );
+  await stripe.Stripe.instance.presentPaymentSheet();
+}
+
 /// Online payment of an order (card or Pix) with Stripe's native PaymentSheet.
 /// The API creates the PaymentIntent; GET /orders/:id/payment syncs the result.
 class PaymentCard extends ConsumerStatefulWidget {
@@ -41,15 +58,7 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
     final orderId = widget.order.id;
     try {
       final intent = await payments.createIntent(orderId, _method);
-      stripe.Stripe.publishableKey = intent.publishableKey;
-      await stripe.Stripe.instance.applySettings();
-      await stripe.Stripe.instance.initPaymentSheet(
-        paymentSheetParameters: stripe.SetupPaymentSheetParameters(
-          paymentIntentClientSecret: intent.clientSecret,
-          merchantDisplayName: 'Wash Home',
-        ),
-      );
-      await stripe.Stripe.instance.presentPaymentSheet();
+      await presentPaymentSheet(clientSecret: intent.clientSecret, publishableKey: intent.publishableKey);
       // Stripe reports the result to the API asynchronously: poll for a while.
       for (var i = 0; i < 10; i++) {
         if (!_open.contains(await payments.paymentStatus(orderId))) break;
@@ -89,9 +98,7 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
     }
     if (!order.needsPayment) return const SizedBox.shrink();
 
-    // PaymentSheet only exists on Android and iOS.
-    final native = !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+    final native = nativePaymentSheet;
     return WHCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
