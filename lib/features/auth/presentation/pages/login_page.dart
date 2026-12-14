@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_logo.dart';
 import '../../../../core/widgets/wh_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
-import '../widgets/auth_social_buttons.dart';
+import '../widgets/google_sign_in_section.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -111,7 +110,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       loading: auth.isLoading,
                     ),
                     const SizedBox(height: 28),
-                    const AuthSocialButtons(),
+                    const GoogleSignInSection(),
                     const SizedBox(height: 32),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -125,14 +124,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           child: Text(l10n.register),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Demo: demo@washhome.com / 123456',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.primaryOn(context),
-                          ),
                     ),
                   ],
                 ),

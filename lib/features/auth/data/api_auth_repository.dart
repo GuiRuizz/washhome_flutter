@@ -34,6 +34,12 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<User> loginWithGoogle(String idToken) async {
+    final data = await _api.post('/auth/google', body: {'idToken': idToken, 'role': 'customer'});
+    return _persistAuth(data);
+  }
+
+  @override
   Future<User> register({
     required String name,
     required String email,
