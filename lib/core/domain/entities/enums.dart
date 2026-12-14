@@ -37,7 +37,9 @@ enum OrderStatus {
   @JsonValue('completed')
   completed('completed', 'Concluído'),
   @JsonValue('cancelled')
-  cancelled('cancelled', 'Cancelado');
+  cancelled('cancelled', 'Cancelado'),
+  @JsonValue('expired')
+  expired('expired', 'Expirado');
 
   const OrderStatus(this.value, this.label);
 
@@ -60,7 +62,7 @@ enum OrderStatus {
       this == arrived ||
       this == washing;
 
-  bool get isFinished => this == completed || this == cancelled;
+  bool get isFinished => this == completed || this == cancelled || this == expired;
 
   OrderStatus? get next {
     final index = progression.indexOf(this);
@@ -75,7 +77,7 @@ enum OrderStatus {
 
   Color get color => switch (this) {
         completed => AppColors.success,
-        cancelled => AppColors.error,
+        cancelled || expired => AppColors.error,
         requested => AppColors.warning,
         _ => AppColors.primary,
       };
@@ -87,8 +89,9 @@ enum PaymentMethod {
   pix('pix', 'Pix'),
   @JsonValue('creditCard')
   creditCard('creditCard', 'Cartão de crédito'),
+  // Old orders only: cash is no longer offered.
   @JsonValue('cash')
-  cash('cash', 'Dinheiro / Pix na hora');
+  cash('cash', 'Dinheiro');
 
   const PaymentMethod(this.value, this.label);
   final String value;

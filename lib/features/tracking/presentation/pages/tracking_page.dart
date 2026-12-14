@@ -106,7 +106,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     bool washerLoading,
   ) {
     final progress = (order.status.progressIndex + 1) /
-        (order.status == OrderStatus.cancelled ? 1 : OrderStatus.progression.length);
+        (order.status.isFinished && order.status != OrderStatus.completed ? 1 : OrderStatus.progression.length);
 
     return RefreshIndicator(
       onRefresh: () async {

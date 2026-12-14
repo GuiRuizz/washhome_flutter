@@ -53,6 +53,7 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
   total: (json['total'] as num).toDouble(),
   paymentMethod: $enumDecode(_$PaymentMethodEnumMap, json['paymentMethod']),
+  paymentStatus: json['paymentStatus'] as String? ?? 'pending',
   status:
       $enumDecodeNullable(_$OrderStatusEnumMap, json['status']) ??
       OrderStatus.requested,
@@ -61,6 +62,16 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
       : Washer.fromJson(json['washer'] as Map<String, dynamic>),
   createdAt: DateTime.parse(json['createdAt'] as String),
   couponCode: json['couponCode'] as String?,
+  items:
+      (json['items'] as List<dynamic>?)
+          ?.map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <OrderItem>[],
+  kind: json['kind'] as String? ?? 'scheduled',
+  respondBy: json['respondBy'] == null
+      ? null
+      : DateTime.parse(json['respondBy'] as String),
+  cancellationReason: json['cancellationReason'] as String?,
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -74,10 +85,15 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'discount': instance.discount,
   'total': instance.total,
   'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
+  'paymentStatus': instance.paymentStatus,
   'status': _$OrderStatusEnumMap[instance.status]!,
   'washer': instance.washer,
   'createdAt': instance.createdAt.toIso8601String(),
   'couponCode': instance.couponCode,
+  'items': instance.items,
+  'kind': instance.kind,
+  'respondBy': instance.respondBy?.toIso8601String(),
+  'cancellationReason': instance.cancellationReason,
 };
 
 const _$PaymentMethodEnumMap = {
@@ -94,7 +110,29 @@ const _$OrderStatusEnumMap = {
   OrderStatus.washing: 'washing',
   OrderStatus.completed: 'completed',
   OrderStatus.cancelled: 'cancelled',
+  OrderStatus.expired: 'expired',
 };
+
+_OrderItem _$OrderItemFromJson(Map<String, dynamic> json) => _OrderItem(
+  id: json['id'] as String,
+  vehicle: Vehicle.fromJson(json['vehicle'] as Map<String, dynamic>),
+  service: WashService.fromJson(json['service'] as Map<String, dynamic>),
+  addOns:
+      (json['addOns'] as List<dynamic>?)
+          ?.map((e) => AddOn.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AddOn>[],
+  price: (json['price'] as num).toDouble(),
+);
+
+Map<String, dynamic> _$OrderItemToJson(_OrderItem instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'vehicle': instance.vehicle,
+      'service': instance.service,
+      'addOns': instance.addOns,
+      'price': instance.price,
+    };
 
 _Review _$ReviewFromJson(Map<String, dynamic> json) => _Review(
   orderId: json['orderId'] as String,

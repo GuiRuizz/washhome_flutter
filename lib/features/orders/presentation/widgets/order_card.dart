@@ -25,7 +25,7 @@ class OrderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  order.service.name,
+                  order.title,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -37,6 +37,20 @@ class OrderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(PhosphorIcons.car, size: 16, color: AppColors.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  order.vehiclesLabel,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Row(
             children: [
               Icon(

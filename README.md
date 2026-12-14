@@ -2,7 +2,7 @@
 
 Aplicativo cliente de lavagem automotiva sob demanda conforme `WASH_HOME_CLIENT_SPEC.md`.
 O projeto roda em Android e iOS, usa Material 3, Riverpod 3, go_router e uma camada de
-repositórios mock que pode ser substituída por uma API real sem alterar a UI.
+repositórios que fala com a API Go (`../washhome_go`).
 
 ## Requisitos
 
@@ -39,10 +39,10 @@ Também é possível criar uma conta pelo fluxo de cadastro; os dados ficam apen
 
 ## Fluxos implementados
 
-- Splash, onboarding e autenticação mock com sessão persistida.
+- Splash, onboarding e autenticação pela API com sessão persistida.
 - Home com navegação inferior (Início · Pedidos · Perfil), endereço selecionável,
   pedido ativo, serviços populares e atalhos.
-- CRUD de veículos (placa antiga e Mercosul) e de endereços (CEP mock, geolocator e mapa).
+- CRUD de veículos (placa antiga e Mercosul) e de endereços (CEP pela API, geolocator e mapa).
 - Catálogo de serviços com multiplicadores por tipo de veículo e adicionais.
 - Booking em 5 etapas: veículo → serviço → endereço → data/horário → resumo e pagamento.
 - Cupom `BEMVINDO10` (10% de desconto), Pix/cartão/dinheiro e tela de sucesso animada.
@@ -68,7 +68,7 @@ flutter build ios --release
 lib/
   core/                 theme, design system, storage, roteamento, providers e entidades
   features/
-    auth/               login, cadastro e recuperação (mock)
+    auth/               login, cadastro e recuperação
     home/               home e bottom navigation
     vehicles/           CRUD de veículos
     addresses/          CRUD de endereços, CEP e mapa
@@ -78,7 +78,6 @@ lib/
     tracking/           acompanhamento e cancelamento
     profile/            perfil, tema e preferências
   l10n/                 ARB e localizações geradas
-assets/mock/            catálogo de serviços e imagens de demonstração
 test/                   testes unitários e de widget
 docs/DECISIONS.md       decisões técnicas
 ```
@@ -100,14 +99,14 @@ go run ./cmd/api
 flutter run --dart-define=API_BASE_URL=http://localhost:8080/api/v1
 ```
 
-Quando `API_BASE_URL` não é informado, o app usa os repositórios mock locais (modo demo).
-Com a API ativa, auth/veículos/endereços/catálogo/cupom/pedidos/tracking passam a usar HTTP.
+Sem `API_BASE_URL`, o app usa `http://localhost:8080/api/v1`. No emulador Android use
+`http://10.0.2.2:8080/api/v1`. Não há mais modo demo offline: para demonstrar, use as contas
+de seed da API (`demo@washhome.com` / `123456`).
 
 ## Dados e integrações
 
-No modo demo, pedidos, lavador, cupom, CEP e evolução de status vivem em memória durante a
-execução do app. Sessão, tema e notificações são persistidos localmente.
-As implementações reais ficam em `lib/features/*/data/api_*.dart` e são selecionadas em
+Todos os dados vêm da API. Sessão, tema e notificações são persistidos localmente.
+As implementações ficam em `lib/features/*/data/api_*.dart` e são selecionadas em
 `lib/core/providers.dart`.
 
 O mapa usa OpenStreetMap via `flutter_map`. É necessária conexão para carregar os tiles;

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/domain/entities/address.dart';
 import '../../../../core/domain/entities/enums.dart';
+import '../../../../core/domain/entities/order.dart';
+import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
@@ -63,14 +65,23 @@ class OrderDetailPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        order.service.name,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        order.title,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        Formatters.dateTime(order.scheduledAt),
+                        order.isOnDemand
+                            ? 'Agora · pedido em ${Formatters.dateTime(order.createdAt)}'
+                            : Formatters.dateTime(order.scheduledAt),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                      if (order.cancellationReason != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          order.cancellationReason!,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.error),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -132,9 +143,12 @@ class OrderDetailPage extends ConsumerWidget {
                     children: [
                       Text('Recibo', style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 16),
-                      _receiptRow(context, 'Serviço', Formatters.currency(order.price)),
-                      for (final addOn in order.addOns)
-                        _receiptRow(context, addOn.name, Formatters.currency(addOn.price)),
+                      for (final item in order.items)
+                        _receiptRow(
+                          context,
+                          '${item.vehicle.displayName} · ${item.vehicle.plate}\n${item.serviceLabel}',
+                          Formatters.currency(item.price),
+                        ),
                       if (order.discount > 0)
                         _receiptRow(
                           context,

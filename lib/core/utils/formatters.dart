@@ -11,12 +11,12 @@ class Formatters {
 
   static String currency(double value) => _currency.format(value);
 
-  static String date(DateTime date) => DateFormat('dd/MM/yyyy', 'pt_BR').format(date);
+  static String date(DateTime date) => DateFormat('dd/MM/yyyy', 'pt_BR').format(date.toLocal());
 
   static String dateLong(DateTime date) =>
-      DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(date);
+      DateFormat('EEEE, d \'de\' MMMM', 'pt_BR').format(date.toLocal());
 
-  static String time(DateTime date) => DateFormat('HH:mm', 'pt_BR').format(date);
+  static String time(DateTime date) => DateFormat('HH:mm', 'pt_BR').format(date.toLocal());
 
   static String dateTime(DateTime value) => '${date(value)} às ${time(value)}';
 

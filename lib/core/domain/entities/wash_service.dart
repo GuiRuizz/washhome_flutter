@@ -20,7 +20,8 @@ abstract class WashService with _$WashService {
 @freezed
 abstract class AddOn with _$AddOn {
   const factory AddOn({
-    required String id,
+    // Order add-ons carry their own row id; addOnId is the catalog one.
+    @JsonKey(readValue: _catalogId) required String id,
     required String name,
     required double price,
     @Default('plus') String icon,
@@ -28,3 +29,5 @@ abstract class AddOn with _$AddOn {
 
   factory AddOn.fromJson(Map<String, dynamic> json) => _$AddOnFromJson(json);
 }
+
+Object? _catalogId(Map<dynamic, dynamic> json, String key) => json['addOnId'] ?? json[key];

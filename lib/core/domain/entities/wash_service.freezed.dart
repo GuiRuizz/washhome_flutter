@@ -301,7 +301,7 @@ as String,
 /// @nodoc
 mixin _$AddOn {
 
- String get id; String get name; double get price; String get icon;
+@JsonKey(readValue: _catalogId) String get id; String get name; double get price; String get icon;
 /// Create a copy of AddOn
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -339,7 +339,7 @@ abstract mixin class $AddOnCopyWith<$Res>  {
   factory $AddOnCopyWith(AddOn value, $Res Function(AddOn) _then) = _$AddOnCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, double price, String icon
+@JsonKey(readValue: _catalogId) String id, String name, double price, String icon
 });
 
 
@@ -447,7 +447,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  double price,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AddOn() when $default != null:
 return $default(_that.id,_that.name,_that.price,_that.icon);case _:
@@ -468,7 +468,7 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  double price,  String icon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)  $default,) {final _that = this;
 switch (_that) {
 case _AddOn():
 return $default(_that.id,_that.name,_that.price,_that.icon);case _:
@@ -488,7 +488,7 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  double price,  String icon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)?  $default,) {final _that = this;
 switch (_that) {
 case _AddOn() when $default != null:
 return $default(_that.id,_that.name,_that.price,_that.icon);case _:
@@ -503,10 +503,10 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 @JsonSerializable()
 
 class _AddOn implements AddOn {
-  const _AddOn({required this.id, required this.name, required this.price, this.icon = 'plus'});
+  const _AddOn({@JsonKey(readValue: _catalogId) required this.id, required this.name, required this.price, this.icon = 'plus'});
   factory _AddOn.fromJson(Map<String, dynamic> json) => _$AddOnFromJson(json);
 
-@override final  String id;
+@override@JsonKey(readValue: _catalogId) final  String id;
 @override final  String name;
 @override final  double price;
 @override@JsonKey() final  String icon;
@@ -546,7 +546,7 @@ abstract mixin class _$AddOnCopyWith<$Res> implements $AddOnCopyWith<$Res> {
   factory _$AddOnCopyWith(_AddOn value, $Res Function(_AddOn) _then) = __$AddOnCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, double price, String icon
+@JsonKey(readValue: _catalogId) String id, String name, double price, String icon
 });
 
 

@@ -362,7 +362,7 @@ class _ActiveOrderCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            order.service.name,
+            order.title,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 4),

@@ -28,8 +28,6 @@ class ApiClient {
     );
   }
 
-  bool get enabled => ApiConfig.enabled;
-
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? query,
@@ -66,10 +64,6 @@ class ApiClient {
     bool auth = true,
     bool retried = false,
   }) async {
-    if (!enabled) {
-      throw const AppException('API não configurada. Defina API_BASE_URL.');
-    }
-
     final headers = <String, dynamic>{};
     if (auth) {
       final token = await _storage.getToken();

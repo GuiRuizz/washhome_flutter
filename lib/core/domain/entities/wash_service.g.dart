@@ -26,7 +26,7 @@ Map<String, dynamic> _$WashServiceToJson(_WashService instance) =>
     };
 
 _AddOn _$AddOnFromJson(Map<String, dynamic> json) => _AddOn(
-  id: json['id'] as String,
+  id: _catalogId(json, 'id') as String,
   name: json['name'] as String,
   price: (json['price'] as num).toDouble(),
   icon: json['icon'] as String? ?? 'plus',
