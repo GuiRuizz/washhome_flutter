@@ -72,6 +72,7 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
       ? null
       : DateTime.parse(json['respondBy'] as String),
   cancellationReason: json['cancellationReason'] as String?,
+  completionCode: json['completionCode'] as String?,
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -94,6 +95,7 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'kind': instance.kind,
   'respondBy': instance.respondBy?.toIso8601String(),
   'cancellationReason': instance.cancellationReason,
+  'completionCode': instance.completionCode,
 };
 
 const _$PaymentMethodEnumMap = {
