@@ -58,6 +58,8 @@ abstract class Order with _$Order {
     /// While requested: when the order expires if no Washer accepts it.
     DateTime? respondBy,
     String? cancellationReason,
+    /// Customer only, while washing: the code the Washer needs to finish.
+    String? completionCode,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
@@ -78,6 +80,14 @@ abstract class OrderItem with _$OrderItem {
 
 extension OrderX on Order {
   bool get isOnDemand => kind == 'on_demand';
+
+  /// Paid online and still has something to pay.
+  bool get needsPayment =>
+      paymentMethod != PaymentMethod.cash &&
+      status != OrderStatus.cancelled &&
+      status != OrderStatus.expired &&
+      paymentStatus != 'paid' &&
+      paymentStatus != 'refunded';
 
   /// Headline: the service, or how many cars the order has.
   String get title => items.length > 1 ? 'Lavagem de ${items.length} carros' : service.name;
