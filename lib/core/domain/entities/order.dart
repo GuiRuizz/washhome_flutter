@@ -60,6 +60,8 @@ abstract class Order with _$Order {
     String? cancellationReason,
     /// Customer only, while washing: the code the Washer needs to finish.
     String? completionCode,
+    /// Before (customer) and after (Washer) evidence photos.
+    @Default(<ServicePhoto>[]) List<ServicePhoto> photos,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
@@ -76,6 +78,21 @@ abstract class OrderItem with _$OrderItem {
   }) = _OrderItem;
 
   factory OrderItem.fromJson(Map<String, dynamic> json) => _$OrderItemFromJson(json);
+}
+
+@freezed
+abstract class ServicePhoto with _$ServicePhoto {
+  const factory ServicePhoto({
+    required String id,
+    /// `before` or `after`.
+    required String stage,
+    /// API path, e.g. `orders/WH-1/photos/:id` (needs the session token).
+    required String url,
+    required DateTime createdAt,
+    String? orderItemId,
+  }) = _ServicePhoto;
+
+  factory ServicePhoto.fromJson(Map<String, dynamic> json) => _$ServicePhotoFromJson(json);
 }
 
 extension OrderX on Order {

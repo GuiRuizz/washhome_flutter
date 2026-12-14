@@ -8,6 +8,7 @@ import '../../orders/presentation/orders_stream.dart';
 import '../../services/presentation/catalog_controller.dart';
 import '../../vehicles/presentation/vehicles_controller.dart';
 import '../domain/entities/booking_state.dart';
+import 'booking_quote.dart';
 
 final bookingControllerProvider =
     NotifierProvider<BookingController, BookingState>(BookingController.new);
@@ -26,43 +27,61 @@ class BookingController extends Notifier<BookingState> {
 
   /// Preenche o fluxo com os dados de um pedido anterior (botão "Repetir pedido").
   void prefillFromOrder(Order order) {
-    final scheduled = order.scheduledAt;
     state = BookingState(
-      vehicleId: order.vehicle.id,
-      serviceId: order.service.id,
-      addOnIds: order.addOns.map((a) => a.id).toList(),
+      cars: [
+        for (final item in order.items)
+          CarChoice(
+            vehicleId: item.vehicle.id,
+            serviceId: item.service.id,
+            addOnIds: item.addOns.map((a) => a.id).toList(),
+          ),
+      ],
       addressId: order.address.id,
-      selectedDate: DateTime(scheduled.year, scheduled.month, scheduled.day),
-      selectedTime: DateTime(
-        scheduled.year,
-        scheduled.month,
-        scheduled.day,
-        scheduled.hour,
-      ),
       paymentMethod: order.paymentMethod == PaymentMethod.cash ? PaymentMethod.pix : order.paymentMethod,
     );
   }
 
-  void setVehicle(String id) => state = state.copyWith(vehicleId: id);
-
-  void selectService(String id) => state = state.copyWith(serviceId: id);
-
-  void toggleAddOn(String id) {
-    final ids = List<String>.from(state.addOnIds);
-    if (ids.contains(id)) {
-      ids.remove(id);
-    } else {
-      ids.add(id);
+  /// Adds or removes a car (up to [maxOrderCars]); a new car starts with the
+  /// first car's service.
+  void toggleCar(String vehicleId) {
+    final cars = state.cars;
+    if (cars.any((c) => c.vehicleId == vehicleId)) {
+      state = state.copyWith(cars: cars.where((c) => c.vehicleId != vehicleId).toList(), activeCar: 0);
+    } else if (cars.length < maxOrderCars) {
+      state = state.copyWith(
+        cars: [...cars, CarChoice(vehicleId: vehicleId, serviceId: cars.firstOrNull?.serviceId)],
+      );
     }
-    state = state.copyWith(addOnIds: ids);
   }
+
+  void setActiveCar(int index) => state = state.copyWith(activeCar: index);
+
+  void _updateActive(CarChoice Function(CarChoice car) change) {
+    final cars = [...state.cars];
+    if (cars.isEmpty) return;
+    final i = state.activeCar.clamp(0, cars.length - 1);
+    cars[i] = change(cars[i]);
+    state = state.copyWith(cars: cars);
+  }
+
+  void selectService(String id) => _updateActive((car) => car.copyWith(serviceId: id));
+
+  void toggleAddOn(String id) => _updateActive(
+        (car) => car.copyWith(
+          addOnIds: car.addOnIds.contains(id)
+              ? car.addOnIds.where((a) => a != id).toList()
+              : [...car.addOnIds, id],
+        ),
+      );
 
   void setAddress(String id) => state = state.copyWith(addressId: id);
 
   void setDate(DateTime date) =>
       state = state.copyWith(selectedDate: date, selectedTime: null);
 
-  void setTime(DateTime time) => state = state.copyWith(selectedTime: time);
+  void setTime(DateTime time) => state = state.copyWith(selectedTime: time, onDemand: false);
+
+  void setOnDemand() => state = state.copyWith(onDemand: true, selectedTime: null);
 
   void setPaymentMethod(PaymentMethod method) =>
       state = state.copyWith(paymentMethod: method);
@@ -88,12 +107,12 @@ class BookingController extends Notifier<BookingState> {
     }
   }
 
-  bool canContinue() {
-    return switch (state.step) {
-      0 => state.vehicleId != null,
-      1 => state.serviceId != null,
+  bool canContinue([int? step]) {
+    return switch (step ?? state.step) {
+      0 => state.cars.isNotEmpty,
+      1 => state.cars.every((c) => c.serviceId != null),
       2 => state.addressId != null,
-      3 => state.selectedDate != null && state.selectedTime != null,
+      3 => state.onDemand || state.selectedTime != null,
       _ => true,
     };
   }
@@ -115,40 +134,36 @@ class BookingController extends Notifier<BookingState> {
   }
 
   Future<Order> confirm() async {
-    if (state.vehicleId == null ||
-        state.serviceId == null ||
-        state.addressId == null ||
-        state.selectedTime == null) {
-      throw _invalidStep;
-    }
+    if (!canContinueAll()) throw _invalidStep;
     state = state.copyWith(submitting: true);
     try {
       final vehicles = await ref.read(vehiclesControllerProvider.future);
       final catalog = await ref.read(catalogControllerProvider.future);
       final addresses = await ref.read(addressesControllerProvider.future);
-
-      final vehicle = vehicles.firstWhere((v) => v.id == state.vehicleId);
-      final service = catalog.services.firstWhere((s) => s.id == state.serviceId);
-      final addOns = catalog.addOns.where((a) => state.addOnIds.contains(a.id)).toList();
-      final address = addresses.firstWhere((a) => a.id == state.addressId);
-      final price = ref.read(calculatePriceProvider).forVehicle(
-            service: service,
-            vehicle: vehicle,
-            addOns: addOns,
-            discountRate: state.discountRate,
-            multipliers: catalog.multipliers,
-          );
-
+      final quote = quoteBooking(state, vehicles, catalog, ref.read(calculatePriceProvider));
+      if (!quote.priced) throw _invalidStep;
+      final first = quote.lines.first;
       final order = Order(
         id: '',
-        vehicle: vehicle,
-        service: service,
-        addOns: addOns,
-        address: address,
-        scheduledAt: state.selectedTime!,
-        price: price.subtotal,
-        discount: price.discount,
-        total: price.total,
+        vehicle: first.vehicle!,
+        service: first.service!,
+        address: addresses.firstWhere((a) => a.id == state.addressId),
+        // Ignored by the API for on-demand orders.
+        scheduledAt: state.selectedTime ?? DateTime.now(),
+        kind: state.onDemand ? 'on_demand' : 'scheduled',
+        items: [
+          for (final line in quote.lines)
+            OrderItem(
+              id: '',
+              vehicle: line.vehicle!,
+              service: line.service!,
+              addOns: line.addOns,
+              price: line.price!,
+            ),
+        ],
+        price: quote.subtotal,
+        discount: quote.discount,
+        total: quote.total,
         paymentMethod: state.paymentMethod,
         couponCode: state.couponApplied ? state.couponCode : null,
         createdAt: DateTime.now(),
@@ -162,4 +177,7 @@ class BookingController extends Notifier<BookingState> {
       rethrow;
     }
   }
+
+  bool canContinueAll() => List.generate(stepCount - 1, canContinue).every((ok) => ok);
+
 }

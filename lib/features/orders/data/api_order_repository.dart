@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'dart:async';
 
 import '../../../core/domain/entities/order.dart';
@@ -56,11 +58,19 @@ class ApiOrderRepository implements OrderRepository {
   @override
   Future<Order> createOrder(Order order) async {
     final data = await _api.post('/orders', body: {
-      'vehicleId': order.vehicle.id,
+      'items': [
+        for (final item in order.items)
+          {
+            'vehicleId': item.vehicle.id,
+            'serviceId': item.service.id,
+            'addOnIds': item.addOns.map((a) => a.id).toList(),
+          },
+      ],
       'addressId': order.address.id,
-      'serviceId': order.service.id,
-      'addOnIds': order.addOns.map((a) => a.id).toList(),
-      'scheduledAt': order.scheduledAt.toUtc().toIso8601String(),
+      'kind': order.kind,
+      if (!order.isOnDemand) 'scheduledAt': order.scheduledAt.toUtc().toIso8601String(),
+      // shortcut: no timeZone sent, the API defaults to America/Sao_Paulo; send the
+      // device's IANA zone (needs a plugin) if the app leaves Brazil.
       'paymentMethod': order.paymentMethod.value,
       if (order.couponCode != null && order.couponCode!.isNotEmpty)
         'couponCode': order.couponCode,
@@ -99,6 +109,21 @@ class ApiOrderRepository implements OrderRepository {
   Future<void> advanceStatuses() async {
     // Server controls status transitions.
     await getOrders();
+  }
+
+  @override
+  Future<Order> addPhotos(String orderId, String itemId, List<XFile> photos) async {
+    final form = FormData.fromMap({
+      'itemId': itemId,
+      'photos': [
+        for (final photo in photos)
+          MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name),
+      ],
+    });
+    final data = await _api.upload('/orders/$orderId/photos', form);
+    final order = Order.fromJson((data as Map).cast<String, dynamic>());
+    _upsert(order);
+    return order;
   }
 
   void _upsert(Order order) {

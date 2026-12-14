@@ -157,7 +157,7 @@ class _BookingSuccessPageState extends ConsumerState<BookingSuccessPage>
                   child: Text(
                     'Pedido confirmado!',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -166,7 +166,9 @@ class _BookingSuccessPageState extends ConsumerState<BookingSuccessPage>
                 FadeTransition(
                   opacity: _fade,
                   child: Text(
-                    'Já avisamos o lavador. Acompanhe tudo por aqui.',
+                    order.needsPayment
+                        ? 'Conclua o pagamento para chamarmos os Washers.'
+                        : 'Já avisamos os Washers. Acompanhe tudo por aqui.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).textTheme.bodySmall?.color,
@@ -230,7 +232,7 @@ class _OrderSummaryCard extends StatelessWidget {
           const SizedBox(height: 12),
           _row(context, order.items.length > 1 ? 'Carros' : 'Carro', order.vehiclesLabel),
           const SizedBox(height: 12),
-          _row(context, 'Agendado', Formatters.dateTime(order.scheduledAt)),
+          _row(context, 'Quando', order.isOnDemand ? 'Agora' : Formatters.dateTime(order.scheduledAt)),
           const Divider(height: 24),
           _row(context, 'Total', Formatters.currency(order.total), bold: true),
         ],
