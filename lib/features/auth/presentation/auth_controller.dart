@@ -21,6 +21,7 @@ class AuthController extends AsyncNotifier<User?> {
     required String email,
     required String phone,
     required String password,
+    bool asWasher = false,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
@@ -29,6 +30,7 @@ class AuthController extends AsyncNotifier<User?> {
             email: email,
             phone: phone,
             password: password,
+            asWasher: asWasher,
           ),
     );
   }

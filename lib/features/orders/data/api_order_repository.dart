@@ -32,9 +32,19 @@ class ApiOrderRepository implements OrderRepository {
   @override
   Future<List<Order>> getOrders() async {
     final data = await _api.get('/orders');
-    final list = (data as List)
-        .map((e) => Order.fromJson((e as Map).cast<String, dynamic>()))
-        .toList();
+    final cached = {for (final o in _cache) o.id: o};
+    final list = (data as List).map((e) {
+      final order = Order.fromJson((e as Map).cast<String, dynamic>());
+      // The list leaves out the completion fields; keep those from the last
+      // detail fetch while the status is the same, or polling would wipe them.
+      final old = cached[order.id];
+      if (old == null || old.status != order.status) return order;
+      return order.copyWith(
+        completionCode: old.completionCode,
+        completionAttemptsLeft: old.completionAttemptsLeft,
+        completionDispute: old.completionDispute,
+      );
+    }).toList();
     _cache = list;
     if (!_controller.isClosed) _controller.add(list);
     return list;

@@ -23,6 +23,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  bool _asWasher = false;
 
   @override
   void dispose() {
@@ -40,6 +41,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           email: _email.text,
           phone: _phone.text,
           password: _password.text,
+          asWasher: _asWasher,
         );
   }
 
@@ -108,7 +110,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       obscureText: true,
                       validator: Validators.password,
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      value: _asWasher,
+                      onChanged: (v) => setState(() => _asWasher = v),
+                      title: const Text('Quero ser Washer'),
+                      subtitle: const Text('Lavo carros e quero receber pedidos'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 16),
                     WHButton(
                       label: l10n.register,
                       onPressed: _submit,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../core/domain/entities/order.dart';
+import '../../core/domain/entities/user.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/booking/presentation/pages/booking_page.dart';
 import '../../features/booking/presentation/pages/booking_success_page.dart';
@@ -25,6 +26,9 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/splash/presentation/splash_controller.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
+import '../../features/washer/presentation/pages/wallet_page.dart';
+import '../../features/washer/presentation/pages/washer_home_page.dart';
+import '../../features/washer/presentation/pages/washer_job_page.dart';
 import '../widgets/placeholder_page.dart';
 
 /// Notifies GoRouter when auth/onboarding state changes.
@@ -61,11 +65,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     final splashReady = ref.read(splashControllerProvider);
     final onboarding = ref.read(onboardingControllerProvider);
     final auth = ref.read(authControllerProvider);
+    String home() => auth.value?.isWasher == true ? '/washer' : '/home';
 
     if (location == '/splash') {
       if (!splashReady || onboarding.isLoading || auth.isLoading) return null;
       if (onboarding.value != true) return '/onboarding';
-      return auth.value == null ? '/auth/login' : '/home';
+      return auth.value == null ? '/auth/login' : home();
     }
 
     if (onboarding.isLoading || auth.isLoading) return '/splash';
@@ -73,13 +78,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return location == '/onboarding' ? null : '/onboarding';
     }
     if (location == '/onboarding') {
-      return auth.value == null ? '/auth/login' : '/home';
+      return auth.value == null ? '/auth/login' : home();
     }
 
     final isAuthRoute = location.startsWith('/auth');
     if (auth.value == null) return isAuthRoute ? null : '/auth/login';
-    if (isAuthRoute) return '/home';
-    return null;
+    if (isAuthRoute) return home();
+    // Washers only see their area and the profile; customers never see it.
+    final washerRoute = location.startsWith('/washer');
+    final shared = location.startsWith('/profile') || location.startsWith('/info');
+    if (auth.value!.isWasher) return washerRoute || shared ? null : '/washer';
+    return washerRoute ? '/home' : null;
   }
 
   return GoRouter(
@@ -138,6 +147,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(path: '/washer', builder: (context, state) => const WasherHomePage()),
+      GoRoute(path: '/washer/wallet', builder: (context, state) => const WalletPage()),
+      GoRoute(
+        path: '/washer/jobs/:orderId',
+        builder: (context, state) => WasherJobPage(orderId: state.pathParameters['orderId']!),
       ),
       GoRoute(
         path: '/vehicles',
