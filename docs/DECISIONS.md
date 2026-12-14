@@ -70,6 +70,13 @@ ele reagia apenas a auth e onboarding; no Chrome esses providers podiam resolver
 timer de 1,8 s do splash e o redirect nunca era reavaliado, deixando o app preso na tela
 inicial. Agora qualquer mudança no estado do splash notifica o roteador.
 
+## Integração com washhome_go
+
+Foi adicionada uma camada `ApiClient` baseada em Dio (`lib/core/network`) e repositórios `api_*` por feature.
+A seleção é feita por `--dart-define=API_BASE_URL=...` em `lib/core/providers.dart`: sem a
+variável, o app mantém os mocks; com a variável, usa a API Go (`/api/v1`, envelope `{data: ...}`).
+Tokens de acesso/refresh ficam no `flutter_secure_storage`; o client tenta refresh automático em 401.
+
 ## Tela temporária removida
 
 A rota `/design-system` e o arquivo `design_system_page.dart` foram removidos ao final,

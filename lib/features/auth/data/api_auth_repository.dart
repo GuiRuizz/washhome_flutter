@@ -1,0 +1,110 @@
+import '../../../core/domain/entities/user.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/storage/app_storage.dart';
+import '../domain/repositories/auth_repository.dart';
+
+class ApiAuthRepository implements AuthRepository {
+  ApiAuthRepository(this._api, this._storage);
+
+  final ApiClient _api;
+  final AppStorage _storage;
+
+  @override
+  Future<User?> currentUser() async {
+    final cached = await _storage.getCurrentUser();
+    final token = await _storage.getToken();
+    if (token == null || token.isEmpty) return cached;
+    try {
+      final data = await _api.get('/users/me');
+      final user = _userFromResponse(data);
+      await _storage.setCurrentUser(user);
+      return user;
+    } catch (_) {
+      return cached;
+    }
+  }
+
+  @override
+  Future<User> login({required String email, required String password}) async {
+    final data = await _api.post(
+      '/auth/login',
+      body: {'email': email.trim(), 'password': password},
+    );
+    return _persistAuth(data);
+  }
+
+  @override
+  Future<User> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final data = await _api.post(
+      '/auth/register',
+      body: {
+        'name': name.trim(),
+        'email': email.trim(),
+        'phone': phone.trim(),
+        'password': password,
+        'role': 'customer',
+      },
+    );
+    return _persistAuth(data);
+  }
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    await _api.post('/auth/forgot-password', body: {'email': email.trim()});
+  }
+
+  @override
+  Future<User> updateProfile(User user) async {
+    final data = await _api.patch('/users/me', body: {
+      'name': user.name,
+      'phone': user.phone,
+      'photoUrl': user.photoUrl,
+    });
+    final updated = _userFromResponse(data);
+    await _storage.setCurrentUser(updated);
+    return updated;
+  }
+
+  @override
+  Future<void> logout() async {
+    final refresh = await _storage.getRefreshToken();
+    try {
+      if (refresh != null && refresh.isNotEmpty) {
+        await _api.post('/auth/logout', body: {'refreshToken': refresh}, auth: false);
+      }
+    } catch (_) {
+      // Local logout should still clear the session.
+    }
+    await _storage.clearSession();
+  }
+
+  Future<User> _persistAuth(dynamic data) async {
+    final map = (data as Map).cast<String, dynamic>();
+    final user = _userFromResponse(map);
+    final access = map['accessToken'] as String?;
+    final refresh = map['refreshToken'] as String?;
+    if (access != null) await _storage.setToken(access);
+    if (refresh != null) await _storage.setRefreshToken(refresh);
+    await _storage.setCurrentUser(user);
+    return user;
+  }
+
+  User _userFromResponse(dynamic data) {
+    final map = (data as Map).cast<String, dynamic>();
+    final userMap = (map['user'] as Map?)?.cast<String, dynamic>() ?? map;
+    return User(
+      id: '${userMap['id'] ?? ''}',
+      name: '${userMap['name'] ?? ''}',
+      email: '${userMap['email'] ?? ''}',
+      phone: '${userMap['phone'] ?? ''}',
+      photoUrl: (userMap['photoUrl'] as String?)?.isEmpty == true
+          ? null
+          : userMap['photoUrl'] as String?,
+    );
+  }
+}

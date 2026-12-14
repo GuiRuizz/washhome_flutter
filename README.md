@@ -83,12 +83,31 @@ test/                   testes unitários e de widget
 docs/DECISIONS.md       decisões técnicas
 ```
 
+## Integração com API (washhome_go)
+
+O app suporta o backend Go do repositório irmão `../washhome_go`.
+
+1. Suba a API:
+
+```bash
+cd ../washhome_go
+go run ./cmd/api
+```
+
+2. Rode o Flutter apontando para a API:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://localhost:8080/api/v1
+```
+
+Quando `API_BASE_URL` não é informado, o app usa os repositórios mock locais (modo demo).
+Com a API ativa, auth/veículos/endereços/catálogo/cupom/pedidos/tracking passam a usar HTTP.
+
 ## Dados e integrações
 
-Todo dado é mock: pedidos, lavador, cupom, CEP e evolução de status vivem em memória
-durante a execução do app. Sessão, tema e notificações são persistidos localmente.
-Nenhum segredo é necessário para executar o projeto; integrações futuras devem implementar
-as interfaces em `lib/features/*/domain/repositories` e trocar os providers em
+No modo demo, pedidos, lavador, cupom, CEP e evolução de status vivem em memória durante a
+execução do app. Sessão, tema e notificações são persistidos localmente.
+As implementações reais ficam em `lib/features/*/data/api_*.dart` e são selecionadas em
 `lib/core/providers.dart`.
 
 O mapa usa OpenStreetMap via `flutter_map`. É necessária conexão para carregar os tiles;
