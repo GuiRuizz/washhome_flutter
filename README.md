@@ -99,7 +99,7 @@ go run ./cmd/api
 flutter run --dart-define-from-file=.env
 ```
 
-O `.env` da raiz define `API_BASE_URL` e `GOOGLE_CLIENT_ID` (vale também para `flutter build`).
+Copie `.env.example` para `.env` (fora do git) e preencha `API_BASE_URL` e `GOOGLE_CLIENT_ID` (vale também para `flutter build`).
 Os valores vão dentro do app gerado: não coloque segredos nele. Sem `API_BASE_URL`, o app usa
 `http://localhost:8080/api/v1`. No emulador Android use
 `http://10.0.2.2:8080/api/v1`. Não há mais modo demo offline: para demonstrar, use as contas
