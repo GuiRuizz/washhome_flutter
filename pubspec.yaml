@@ -60,6 +60,7 @@ dependencies:
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.3
   flutter_dotenv: ^6.0.2
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -90,6 +91,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/service_car/
     # Local config, copied from .env.example; the build fails without it.
     - .env
 
