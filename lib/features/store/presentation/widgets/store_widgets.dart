@@ -47,19 +47,21 @@ class StorePrice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final off = product.discountPercent;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
-      children: [
-        Text(money(product.priceCents), style: large ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium),
-        if (off > 0) ...[
-          Text(
-            money(product.compareAtPriceCents),
-            style: theme.textTheme.bodySmall?.copyWith(decoration: TextDecoration.lineThrough),
-          ),
-          Text('-$off%', style: theme.textTheme.labelMedium?.copyWith(color: AppColors.success)),
+    return FittedBox(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        children: [
+          Text(money(product.priceCents), style: large ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium),
+          if (off > 0) ...[
+            Text(
+              money(product.compareAtPriceCents),
+              style: theme.textTheme.bodySmall?.copyWith(decoration: TextDecoration.lineThrough),
+            ),
+            Text('-$off%', style: theme.textTheme.labelMedium?.copyWith(color: AppColors.success)),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
