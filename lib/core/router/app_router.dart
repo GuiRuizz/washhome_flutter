@@ -40,7 +40,12 @@ import '../widgets/placeholder_page.dart';
 /// Notifies GoRouter when auth/onboarding state changes.
 class RouterRefresh extends ChangeNotifier {
   RouterRefresh(this._ref) {
-    _authSub = _ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    // Only what redirect() reads: a profile edit (name, photo) must not
+    // re-run routing, or it races with the page closing itself.
+    _authSub = _ref.listen(
+      authControllerProvider.select((a) => (a.isLoading, a.value?.id, a.value?.isWasher)),
+      (_, _) => notifyListeners(),
+    );
     _onboardingSub =
         _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
     _splashSub =

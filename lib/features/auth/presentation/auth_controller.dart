@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/domain/entities/user.dart';
 import '../../../../core/providers.dart';
 
@@ -45,10 +46,9 @@ class AuthController extends AsyncNotifier<User?> {
     state = const AsyncData(null);
   }
 
-  Future<void> updateProfile(User user) async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(authRepositoryProvider).updateProfile(user),
-    );
+  /// Throws on failure and keeps the signed-in user, so a failed save never
+  /// signs the user out.
+  Future<void> updateProfile(User user, {XFile? photo}) async {
+    state = AsyncData(await ref.read(authRepositoryProvider).updateProfile(user, photo: photo));
   }
 }
