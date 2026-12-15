@@ -93,13 +93,14 @@ cd ../washhome_go
 go run ./cmd/api
 ```
 
-2. Rode o Flutter apontando para a API:
+2. Copie `.env.example` para `.env` (fora do git), preencha `API_BASE_URL` e `GOOGLE_CLIENT_ID` e rode:
 
 ```bash
-flutter run --dart-define-from-file=.env
+flutter run
 ```
 
-Copie `.env.example` para `.env` (fora do git) e preencha `API_BASE_URL` e `GOOGLE_CLIENT_ID` (vale também para `flutter build`).
+O `.env` é lido pelo `flutter_dotenv` ao abrir o app, sem flags (vale também para `flutter build`). Ele é um
+asset: sem o arquivo, o build falha. Depois de alterá-lo, pare o app e rode `flutter run` de novo.
 Os valores vão dentro do app gerado: não coloque segredos nele. Sem `API_BASE_URL`, o app usa
 `http://localhost:8080/api/v1`. No emulador Android use
 `http://10.0.2.2:8080/api/v1`. Não há mais modo demo offline: para demonstrar, use as contas
