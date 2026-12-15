@@ -75,7 +75,7 @@ class BookingStepService extends ConsumerWidget {
                             line.car.serviceId == service.id
                                 ? PhosphorIcons.checkCircle
                                 : PhosphorIcons.sparkle,
-                            color: AppColors.primary,
+                            color: AppColors.primaryOn(context),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -89,7 +89,7 @@ class BookingStepService extends ConsumerWidget {
                                 Text(
                                   '${service.durationMin} min · ${Formatters.currency(calculate.call(service: service, vehicleType: vehicle?.type ?? VehicleType.hatch, multipliers: value.multipliers).total)}',
                                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                        color: AppColors.primary,
+                                        color: AppColors.primaryOn(context),
                                       ),
                                 ),
                               ],

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 
 import '../errors/app_exception.dart';
@@ -40,8 +42,9 @@ class ApiClient {
     String path, {
     Object? body,
     bool auth = false,
+    Map<String, String>? headers,
   }) {
-    return _request('POST', path, body: body, auth: auth);
+    return _request('POST', path, body: body, auth: auth, headers: headers);
   }
 
   Future<dynamic> put(String path, {Object? body, bool auth = true}) {
@@ -61,6 +64,13 @@ class ApiClient {
     return _request('POST', path, body: form);
   }
 
+  /// Random key for the Idempotency-Key header: one key per user action, so a
+  /// retried request is applied once.
+  static String idempotencyKey() {
+    final random = Random.secure();
+    return List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  }
+
   /// Absolute URL for an API media path such as `orders/WH-1/photos/:id`.
   String mediaUrl(String path) =>
       path.startsWith('http') ? path : '${_dio.options.baseUrl}/${path.replaceFirst(RegExp('^/+'), '')}';
@@ -78,12 +88,13 @@ class ApiClient {
     Map<String, dynamic>? query,
     bool auth = true,
     bool retried = false,
+    Map<String, String>? headers,
   }) async {
-    final headers = <String, dynamic>{};
+    final sent = <String, dynamic>{...?headers};
     if (auth) {
       final token = await _storage.getToken();
       if (token != null && token.isNotEmpty) {
-        headers['Authorization'] = 'Bearer $token';
+        sent['Authorization'] = 'Bearer $token';
       }
     }
 
@@ -92,7 +103,7 @@ class ApiClient {
         path,
         data: body,
         queryParameters: _cleanQuery(query),
-        options: Options(method: method, headers: headers),
+        options: Options(method: method, headers: sent),
       );
       return _unwrap(response);
     } on DioException catch (e) {
@@ -108,6 +119,7 @@ class ApiClient {
             query: query,
             auth: auth,
             retried: true,
+            headers: headers,
           );
         }
       }

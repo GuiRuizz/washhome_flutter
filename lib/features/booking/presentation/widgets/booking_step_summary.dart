@@ -199,7 +199,7 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.primary, size: 20),
+        Icon(icon, color: AppColors.primaryOn(context), size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -244,7 +244,7 @@ class _PriceRow extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: highlightColor ?? (bold ? AppColors.primary : null),
+                  color: highlightColor ?? (bold ? AppColors.primaryOn(context) : null),
                   fontWeight: bold ? FontWeight.w700 : null,
                 ),
           ),

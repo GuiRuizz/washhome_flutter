@@ -1,36 +1,50 @@
 import 'package:flutter/material.dart';
 
-/// Central color tokens for Wash Home.
-/// Do not use hardcoded colors in widgets; always reference [AppColors].
+/// Central color tokens for Wash Home, the same as the web (src/styles.css).
+/// Asfalto (ink navy) + Azul Wash (primary) + Faixa (signal yellow, booking
+/// CTAs only). Do not use hardcoded colors in widgets; reference [AppColors].
 class AppColors {
   const AppColors._();
 
-  // Brand / primary
-  static const Color primary = Color(0xFF2E6DA4);
-  static const Color primaryLight = Color(0xFF6FA3D8);
-  static const Color primaryDark = Color(0xFF1B3F66);
+  // Brand
+  static const Color primary = Color(0xFF1D5FA6);
+  static const Color primaryLight = Color(0xFF6AA6E3);
+  static const Color primaryDark = Color(0xFF123F70);
   static const Color metalHighlight = Color(0xFFB9D4F0);
+  static const Color ink = Color(0xFF0E1C2B);
+  static const Color ink2 = Color(0xFF172A3E);
+  static const Color signal = Color(0xFFFFC83D);
+  static const Color signalDark = Color(0xFFF2B200);
 
   // Neutrals
-  static const Color black = Color(0xFF0A0A0B);
+  static const Color black = ink;
   static const Color white = Color(0xFFFFFFFF);
 
-  // Light surfaces
-  static const Color surfaceLight = Color(0xFFF4F6F8);
-  static const Color borderLight = Color(0xFFE2E6EA);
-  static const Color textSecondaryLight = Color(0xFF6B7280);
+  // Light theme: page, card, raised control, border, text
+  static const Color backgroundLight = Color(0xFFF2F5F8);
+  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color elevatedLight = Color(0xFFE6ECF2);
+  static const Color borderLight = Color(0xFFDDE3EA);
+  static const Color textLight = ink;
+  static const Color textSecondaryLight = Color(0xFF5B6B7F);
 
-  // Dark surfaces
-  static const Color surfaceDark = Color(0xFF141518);
-  static const Color surfaceDarkElevated = Color(0xFF1C1E22);
-  static const Color borderDark = Color(0xFF2A2D33);
-  static const Color textSecondaryDark = Color(0xFF9CA3AF);
+  // Dark theme
+  static const Color backgroundDark = Color(0xFF0B1622);
+  static const Color surfaceDark = Color(0xFF112131);
+  static const Color surfaceDarkElevated = Color(0xFF172A3E);
+  static const Color borderDark = Color(0xFF23384F);
+  static const Color textDark = Color(0xFFEEF3F8);
+  static const Color textSecondaryDark = Color(0xFF93A4B8);
 
   // Semantic
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFD97706);
+  static const Color error = Color(0xFFDC2626);
 
   // Transparent helpers
   static const Color transparent = Color(0x00000000);
+
+  /// Primary as text/icon: the light tint reads better on dark surfaces.
+  static Color primaryOn(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? primaryLight : primary;
 }

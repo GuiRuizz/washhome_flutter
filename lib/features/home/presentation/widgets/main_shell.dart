@@ -1,59 +1,86 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
 
-/// Bottom navigation shell for Início · Pedidos · Perfil.
-class MainShell extends StatelessWidget {
+import '../../../../core/domain/entities/user.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/auth_controller.dart';
+
+/// One bottom tab: the shell branch it opens (see app_router).
+typedef ShellTab = ({int branch, IconData icon, String label});
+
+/// Bottom navigation, the same tabs the web shows on mobile for each role.
+class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
-  int get _index => navigationShell.currentIndex;
+  // Branch indexes, in the order app_router declares them.
+  static const _home = 0,
+      _orders = 1,
+      _profile = 2,
+      _store = 3,
+      _washer = 4,
+      _wallet = 5;
 
-  void _onTap(int index) {
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
-    );
-  }
+  static List<ShellTab> tabsFor({required bool washer}) => washer
+      ? [
+          (branch: _washer, icon: PhosphorIcons.wrench, label: 'Serviços'),
+          (branch: _wallet, icon: PhosphorIcons.wallet, label: 'Carteira'),
+          (branch: _store, icon: PhosphorIcons.shoppingBag, label: 'Loja'),
+          (branch: _profile, icon: PhosphorIcons.user, label: 'Perfil'),
+        ]
+      : [
+          (branch: _home, icon: PhosphorIcons.house, label: 'Início'),
+          (
+            branch: _orders,
+            icon: PhosphorIcons.clipboardText,
+            label: 'Pedidos',
+          ),
+          (branch: _store, icon: PhosphorIcons.shoppingBag, label: 'Loja'),
+          (branch: _profile, icon: PhosphorIcons.user, label: 'Perfil'),
+        ];
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: _onTap,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIcons.house),
-            label: l10n.home,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIcons.receipt),
-            label: l10n.orders,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIcons.user),
-            label: l10n.profile,
-          ),
-        ],
-      ),
-      floatingActionButton: _index == 0
-          ? Semantics(
-              button: true,
-              label: l10n.requestWash,
-              child: FloatingActionButton(
-                onPressed: () => context.go('/booking'),
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                child: Icon(PhosphorIcons.plus),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final washer = ref.watch(authControllerProvider).value?.isWasher ?? false;
+    final tabs = tabsFor(washer: washer);
+    final current = tabs.indexWhere(
+      (t) => t.branch == navigationShell.currentIndex,
+    );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final first = tabs.first.branch;
+    // Back on another tab returns to the first one; on the first it leaves the app.
+    return PopScope(
+      canPop: navigationShell.currentIndex == first,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(first);
+      },
+      child: Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: isDark ? AppColors.borderDark : AppColors.borderLight,
               ),
-            )
-          : null,
+            ),
+          ),
+          child: BottomNavigationBar(
+            currentIndex: current < 0 ? 0 : current,
+            onTap: (i) => navigationShell.goBranch(
+              tabs[i].branch,
+              initialLocation: tabs[i].branch == navigationShell.currentIndex,
+            ),
+            items: [
+              for (final t in tabs)
+                BottomNavigationBarItem(icon: Icon(t.icon), label: t.label),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

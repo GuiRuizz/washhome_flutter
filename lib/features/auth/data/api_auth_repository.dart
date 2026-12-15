@@ -34,11 +34,18 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<User> loginWithGoogle(String idToken) async {
+    final data = await _api.post('/auth/google', body: {'idToken': idToken, 'role': 'customer'});
+    return _persistAuth(data);
+  }
+
+  @override
   Future<User> register({
     required String name,
     required String email,
     required String phone,
     required String password,
+    bool asWasher = false,
   }) async {
     final data = await _api.post(
       '/auth/register',
@@ -47,7 +54,7 @@ class ApiAuthRepository implements AuthRepository {
         'email': email.trim(),
         'phone': phone.trim(),
         'password': password,
-        'role': 'customer',
+        'role': asWasher ? 'provider' : 'customer',
       },
     );
     return _persistAuth(data);
@@ -105,6 +112,7 @@ class ApiAuthRepository implements AuthRepository {
       photoUrl: (userMap['photoUrl'] as String?)?.isEmpty == true
           ? null
           : userMap['photoUrl'] as String?,
+      role: userMap['role'] as String? ?? 'customer',
     );
   }
 }

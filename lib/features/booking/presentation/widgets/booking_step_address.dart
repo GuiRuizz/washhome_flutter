@@ -47,7 +47,7 @@ class BookingStepAddress extends ConsumerWidget {
                                 selected == address.id
                                     ? PhosphorIcons.checkCircle
                                     : PhosphorIcons.mapPin,
-                                color: AppColors.primary,
+                                color: AppColors.primaryOn(context),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -85,7 +85,7 @@ class BookingStepAddress extends ConsumerWidget {
           AsyncLoading() => const WHLoadingState(),
         },
         TextButton.icon(
-          onPressed: () => context.go('/addresses/new'),
+          onPressed: () => context.push('/addresses/new'),
           icon: Icon(PhosphorIcons.plus),
           label: const Text('Cadastrar endereço agora'),
         ),

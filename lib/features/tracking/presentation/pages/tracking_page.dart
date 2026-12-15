@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -85,7 +84,6 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     return Scaffold(
       appBar: WHAppBar(
         title: 'Acompanhar pedido',
-        onBack: () => context.go('/home'),
       ),
       body: orderAsync.when(
         loading: () => const WHLoadingState(),

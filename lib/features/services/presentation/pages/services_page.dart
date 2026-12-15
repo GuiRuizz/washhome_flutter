@@ -63,7 +63,7 @@ class ServicesPage extends ConsumerWidget {
                         vehicleType: primary?.type ?? VehicleType.hatch,
                         multipliers: value.multipliers,
                       ).total,
-                      onTap: () => context.go('/booking'),
+                      onTap: () => context.push('/booking'),
                     ),
                   ),
                 const SizedBox(height: 20),
@@ -77,7 +77,7 @@ class ServicesPage extends ConsumerWidget {
                       trailing: Text(
                         '+ ${Formatters.currency(addOn.price)}',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.primaryOn(context),
                             ),
                       ),
                     ),

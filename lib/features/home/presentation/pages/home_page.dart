@@ -7,12 +7,13 @@ import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/order.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_section_header.dart';
 import '../../../../core/widgets/wh_shimmer.dart';
 import '../../../../core/widgets/wh_status_badge.dart';
+import '../../../../core/widgets/wh_waterline.dart';
 import '../../../addresses/presentation/addresses_controller.dart';
 import '../../../auth/presentation/auth_controller.dart';
 import '../../../orders/presentation/orders_stream.dart';
@@ -31,7 +32,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   void _selectAddress(List<Address> addresses) {
     if (addresses.isEmpty) {
-      context.go('/addresses/new');
+      context.push('/addresses/new');
       return;
     }
     showModalBottomSheet<void>(
@@ -60,7 +61,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  context.go('/addresses/new');
+                  context.push('/addresses/new');
                 },
                 icon: Icon(PhosphorIcons.plus),
                 label: const Text('Adicionar endereço'),
@@ -114,7 +115,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         children: [
                           Text(
                             'Olá, $firstName',
-                            style: Theme.of(context).textTheme.titleLarge,
+                            style: Theme.of(context).textTheme.headlineMedium,
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -130,7 +131,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       child: Text(
                         Formatters.initials(user?.name ?? 'Wash Home'),
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.primaryOn(context),
                             ),
                       ),
                     ),
@@ -146,7 +147,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
-                      Icon(PhosphorIcons.mapPin, color: AppColors.primary, size: 20),
+                      Icon(PhosphorIcons.mapPin, color: AppColors.primaryOn(context), size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -182,7 +183,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 child: _HeroCard(
-                  onTap: () => context.go('/booking'),
+                  onTap: () => context.push('/booking'),
                 ),
               ),
             ),
@@ -208,7 +209,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           compact: true,
                           price: calculate.call(service: service, vehicleType: VehicleType.hatch)
                               .total,
-                          onTap: () => context.go('/booking'),
+                          onTap: () => context.push('/booking'),
                         );
                       },
                     ),
@@ -234,7 +235,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               sliver: SliverGrid(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisExtent: 92,
+                  mainAxisExtent: 72,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                 ),
@@ -242,7 +243,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _Shortcut(
                     icon: PhosphorIcons.car,
                     label: 'Meus veículos',
-                    onTap: () => context.go('/vehicles'),
+                    onTap: () => context.push('/vehicles'),
                   ),
                   _Shortcut(
                     icon: PhosphorIcons.receipt,
@@ -252,13 +253,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _Shortcut(
                     icon: PhosphorIcons.mapPin,
                     label: 'Endereços',
-                    onTap: () => context.go('/addresses'),
+                    onTap: () => context.push('/addresses'),
                   ),
                   _Shortcut(
                     icon: PhosphorIcons.sparkle,
                     label: 'Serviços',
-                    onTap: () => context.go('/services'),
+                    onTap: () => context.push('/services'),
                   ),
+
                 ]),
               ),
             ),
@@ -269,6 +271,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 }
 
+/// "Solicitar lavagem": ink card with the waterline rings and the yellow
+/// signal CTA, as on the web.
 class _HeroCard extends StatelessWidget {
   const _HeroCard({required this.onTap});
 
@@ -276,55 +280,55 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            gradient: AppGradients.metal,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(AppTheme.radiusCard);
+    return Semantics(
+      button: true,
+      label: 'Solicitar lavagem. Escolha o serviço e o horário. O Washer vai até você.',
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.ink,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
             children: [
-              Icon(PhosphorIcons.sparkle, color: AppColors.white, size: 28),
-              const SizedBox(height: 18),
-              Text(
-                'Solicitar lavagem',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.white,
-                      fontSize: 24,
-                    ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Seu carro limpo, sem sair do lugar.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.white.withValues(alpha: 0.85),
-                    ),
-              ),
-              const SizedBox(height: 22),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              const Positioned(right: -300, bottom: -330, child: WHWaterline()),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pedir agora',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.primaryDark,
-                          ),
+                      'Solicitar lavagem',
+                      style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.white),
                     ),
-                    const SizedBox(width: 8),
-                    Icon(PhosphorIcons.arrowRight, size: 18, color: AppColors.primaryDark),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Escolha o serviço e o horário. O Washer vai até você.',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.white.withValues(alpha: 0.7)),
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: AppColors.signal,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Pedir agora',
+                            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.ink),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(PhosphorIcons.arrowRight, size: 16, color: AppColors.ink),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -345,7 +349,7 @@ class _ActiveOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (order.status.progressIndex + 1) / 6;
     return WHCard(
-      onTap: () => context.go('/tracking/${order.id}'),
+      onTap: () => context.push('/tracking/${order.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -386,7 +390,7 @@ class _ActiveOrderCard extends StatelessWidget {
                   ),
                   FractionallySizedBox(
                     widthFactor: progress,
-                    child: Container(decoration: BoxDecoration(gradient: AppGradients.metal)),
+                    child: Container(color: AppColors.primary),
                   ),
                 ],
               ),
@@ -398,11 +402,12 @@ class _ActiveOrderCard extends StatelessWidget {
               Text(
                 'Acompanhar pedido',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.primaryOn(context),
+                      fontSize: 14,
                     ),
               ),
               const SizedBox(width: 6),
-              Icon(PhosphorIcons.arrowRight, size: 16, color: AppColors.primary),
+              Icon(PhosphorIcons.arrowRight, size: 16, color: AppColors.primaryOn(context)),
             ],
           ),
         ],
@@ -422,12 +427,19 @@ class _Shortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return WHCard(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Row(
         children: [
-          Icon(icon, color: AppColors.primary, size: 24),
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+            ),
+            child: Icon(icon, color: AppColors.primaryOn(context), size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall)),
         ],
       ),
     );

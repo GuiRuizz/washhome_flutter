@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class WHChip extends StatelessWidget {
   const WHChip({
@@ -22,7 +23,7 @@ class WHChip extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = selected
         ? AppColors.primary
-        : (isDark ? AppColors.surfaceDarkElevated : AppColors.surfaceLight);
+        : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
     final foreground = selected
         ? AppColors.white
         : enabled
@@ -36,17 +37,17 @@ class WHChip extends StatelessWidget {
       label: label,
       child: Material(
         color: AppColors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
         child: InkWell(
           onTap: enabled ? onSelected : null,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: background,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
               border: Border.all(
                 color: selected
                     ? AppColors.primary

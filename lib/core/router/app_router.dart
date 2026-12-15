@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../core/domain/entities/order.dart';
+import '../../core/domain/entities/user.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/booking/presentation/pages/booking_page.dart';
 import '../../features/booking/presentation/pages/booking_success_page.dart';
@@ -25,6 +26,15 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/splash/presentation/splash_controller.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
+import '../../features/store/presentation/pages/cart_page.dart';
+import '../../features/store/presentation/pages/checkout_page.dart';
+import '../../features/store/presentation/pages/product_page.dart';
+import '../../features/store/presentation/pages/store_order_page.dart';
+import '../../features/store/presentation/pages/store_orders_page.dart';
+import '../../features/store/presentation/pages/store_page.dart';
+import '../../features/washer/presentation/pages/wallet_page.dart';
+import '../../features/washer/presentation/pages/washer_home_page.dart';
+import '../../features/washer/presentation/pages/washer_job_page.dart';
 import '../widgets/placeholder_page.dart';
 
 /// Notifies GoRouter when auth/onboarding state changes.
@@ -61,11 +71,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     final splashReady = ref.read(splashControllerProvider);
     final onboarding = ref.read(onboardingControllerProvider);
     final auth = ref.read(authControllerProvider);
+    String home() => auth.value?.isWasher == true ? '/washer' : '/home';
 
     if (location == '/splash') {
       if (!splashReady || onboarding.isLoading || auth.isLoading) return null;
       if (onboarding.value != true) return '/onboarding';
-      return auth.value == null ? '/auth/login' : '/home';
+      return auth.value == null ? '/auth/login' : home();
     }
 
     if (onboarding.isLoading || auth.isLoading) return '/splash';
@@ -73,13 +84,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return location == '/onboarding' ? null : '/onboarding';
     }
     if (location == '/onboarding') {
-      return auth.value == null ? '/auth/login' : '/home';
+      return auth.value == null ? '/auth/login' : home();
     }
 
     final isAuthRoute = location.startsWith('/auth');
     if (auth.value == null) return isAuthRoute ? null : '/auth/login';
-    if (isAuthRoute) return '/home';
-    return null;
+    if (isAuthRoute) return home();
+    // Washers only see their area and the profile; customers never see it.
+    final washerRoute = location.startsWith('/washer');
+    // Washers also buy in the store, which needs a delivery address.
+    final shared = ['/profile', '/info', '/store', '/addresses'].any(location.startsWith);
+    if (auth.value!.isWasher) return washerRoute || shared ? null : '/washer';
+    return washerRoute ? '/home' : null;
   }
 
   return GoRouter(
@@ -137,7 +153,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // Tabs shown by role in MainShell (MainShell.tabsFor).
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/store', builder: (context, state) => const StorePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/washer', builder: (context, state) => const WasherHomePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/washer/wallet', builder: (context, state) => const WalletPage())],
+          ),
         ],
+      ),
+      GoRoute(
+        path: '/washer/jobs/:orderId',
+        builder: (context, state) => WasherJobPage(orderId: state.pathParameters['orderId']!),
+      ),
+      GoRoute(
+        path: '/store/products/:slug',
+        builder: (context, state) => ProductPage(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(path: '/store/cart', builder: (context, state) => const CartPage()),
+      GoRoute(path: '/store/checkout', builder: (context, state) => const CheckoutPage()),
+      GoRoute(path: '/store/orders', builder: (context, state) => const StoreOrdersPage()),
+      GoRoute(
+        path: '/store/orders/:orderId',
+        builder: (context, state) => StoreOrderPage(orderId: state.pathParameters['orderId']!),
       ),
       GoRoute(
         path: '/vehicles',
@@ -160,6 +201,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/addresses/new',
         builder: (context, state) => AddressFormPage(
           addressId: state.uri.queryParameters['edit'],
+          returnTo: state.uri.queryParameters['returnTo'],
         ),
       ),
       GoRoute(

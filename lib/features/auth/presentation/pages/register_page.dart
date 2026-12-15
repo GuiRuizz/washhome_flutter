@@ -8,7 +8,7 @@ import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
-import '../widgets/auth_social_buttons.dart';
+import '../widgets/google_sign_in_section.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -23,6 +23,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  bool _asWasher = false;
 
   @override
   void dispose() {
@@ -40,6 +41,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           email: _email.text,
           phone: _phone.text,
           password: _password.text,
+          asWasher: _asWasher,
         );
   }
 
@@ -69,7 +71,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Crie sua conta', style: Theme.of(context).textTheme.titleLarge),
+                    Text('Crie sua conta', style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 8),
                     Text(
                       'Leva menos de um minuto.',
@@ -108,14 +110,22 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       obscureText: true,
                       validator: Validators.password,
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      value: _asWasher,
+                      onChanged: (v) => setState(() => _asWasher = v),
+                      title: const Text('Quero ser Washer'),
+                      subtitle: const Text('Lavo carros e quero receber pedidos'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 16),
                     WHButton(
                       label: l10n.register,
                       onPressed: _submit,
                       loading: auth.isLoading,
                     ),
                     const SizedBox(height: 28),
-                    const AuthSocialButtons(),
+                    const GoogleSignInSection(),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

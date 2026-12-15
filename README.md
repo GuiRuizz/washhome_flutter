@@ -96,12 +96,25 @@ go run ./cmd/api
 2. Rode o Flutter apontando para a API:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://localhost:8080/api/v1
+flutter run --dart-define-from-file=.env
 ```
 
-Sem `API_BASE_URL`, o app usa `http://localhost:8080/api/v1`. No emulador Android use
+Copie `.env.example` para `.env` (fora do git) e preencha `API_BASE_URL` e `GOOGLE_CLIENT_ID` (vale também para `flutter build`).
+Os valores vão dentro do app gerado: não coloque segredos nele. Sem `API_BASE_URL`, o app usa
+`http://localhost:8080/api/v1`. No emulador Android use
 `http://10.0.2.2:8080/api/v1`. Não há mais modo demo offline: para demonstrar, use as contas
 de seed da API (`demo@washhome.com` / `123456`).
+
+### Login com Google (clientes)
+
+O botão só aparece com `GOOGLE_CLIENT_ID` no `.env` (client ID "Aplicativo da Web"), o mesmo
+que o web usa em `VITE_GOOGLE_CLIENT_ID` e que precisa estar em `GOOGLE_CLIENT_IDS` da API.
+
+- **Web**: autorize a origem do app (ex.: `http://localhost:3020`) no client ID.
+- **Android**: crie também um client ID "Android" com o pacote e o SHA-1 da chave de assinatura;
+  o app pede o token para o client web (`serverClientId`), então a API não muda.
+- **iOS**: crie um client ID "iOS" e adicione `GIDClientID` e o URL scheme invertido no
+  `ios/Runner/Info.plist` (veja o README do pacote `google_sign_in`).
 
 ## Dados e integrações
 

@@ -12,6 +12,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   email: json['email'] as String,
   phone: json['phone'] as String,
   photoUrl: json['photoUrl'] as String?,
+  role: json['role'] as String? ?? 'customer',
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -20,4 +21,5 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'email': instance.email,
   'phone': instance.phone,
   'photoUrl': instance.photoUrl,
+  'role': instance.role,
 };

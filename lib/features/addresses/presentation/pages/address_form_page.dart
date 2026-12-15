@@ -17,9 +17,11 @@ import '../addresses_controller.dart';
 import '../widgets/map_picker.dart';
 
 class AddressFormPage extends ConsumerStatefulWidget {
-  const AddressFormPage({super.key, this.addressId});
+  const AddressFormPage({super.key, this.addressId, this.returnTo});
 
   final String? addressId;
+  /// Page that opened the form (e.g. the store checkout): go back there after saving.
+  final String? returnTo;
 
   @override
   ConsumerState<AddressFormPage> createState() => _AddressFormPageState();
@@ -207,7 +209,12 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
       return;
     }
-    context.go('/addresses');
+    final returnTo = widget.returnTo;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(returnTo ?? '/addresses');
+    }
   }
 
   @override

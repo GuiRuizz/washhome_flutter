@@ -78,6 +78,12 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
           ?.map((e) => ServicePhoto.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <ServicePhoto>[],
+  completionAttemptsLeft: (json['completionAttemptsLeft'] as num?)?.toInt(),
+  completionDispute: json['completionDispute'] == null
+      ? null
+      : CompletionDispute.fromJson(
+          json['completionDispute'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -102,6 +108,8 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'cancellationReason': instance.cancellationReason,
   'completionCode': instance.completionCode,
   'photos': instance.photos,
+  'completionAttemptsLeft': instance.completionAttemptsLeft,
+  'completionDispute': instance.completionDispute,
 };
 
 const _$PaymentMethodEnumMap = {
@@ -158,6 +166,30 @@ Map<String, dynamic> _$ServicePhotoToJson(_ServicePhoto instance) =>
       'url': instance.url,
       'createdAt': instance.createdAt.toIso8601String(),
       'orderItemId': instance.orderItemId,
+    };
+
+_CompletionDispute _$CompletionDisputeFromJson(Map<String, dynamic> json) =>
+    _CompletionDispute(
+      id: json['id'] as String,
+      status: json['status'] as String,
+      reason: json['reason'] as String? ?? '',
+      reviewNote: json['reviewNote'] as String?,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      photos:
+          (json['photos'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+    );
+
+Map<String, dynamic> _$CompletionDisputeToJson(_CompletionDispute instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'status': instance.status,
+      'reason': instance.reason,
+      'reviewNote': instance.reviewNote,
+      'createdAt': instance.createdAt.toIso8601String(),
+      'photos': instance.photos,
     };
 
 _Review _$ReviewFromJson(Map<String, dynamic> json) => _Review(

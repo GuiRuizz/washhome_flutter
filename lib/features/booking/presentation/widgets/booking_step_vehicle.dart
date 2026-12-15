@@ -45,7 +45,7 @@ class BookingStepVehicle extends ConsumerWidget {
           AsyncLoading() => const WHLoadingState(),
         },
         TextButton.icon(
-          onPressed: () => context.go('/vehicles/new'),
+          onPressed: () => context.push('/vehicles/new'),
           icon: Icon(PhosphorIcons.plus),
           label: const Text('Cadastrar veículo agora'),
         ),
@@ -75,7 +75,7 @@ class _VehicleOption extends ConsumerWidget {
             children: [
               Icon(
                 selected ? PhosphorIcons.checkSquare : PhosphorIcons.square,
-                color: AppColors.primary,
+                color: AppColors.primaryOn(context),
               ),
               const SizedBox(width: 14),
               Expanded(

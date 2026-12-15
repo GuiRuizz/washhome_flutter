@@ -88,7 +88,7 @@ class _OrderList extends StatelessWidget {
       return WHEmptyState(
         message: emptyMessage,
         actionLabel: 'Solicitar lavagem',
-        onAction: () => context.go('/booking'),
+        onAction: () => context.push('/booking'),
       );
     }
 
@@ -100,7 +100,7 @@ class _OrderList extends StatelessWidget {
         final order = orders[index];
         return OrderCard(
           order: order,
-          onTap: () => context.go('/orders/${order.id}'),
+          onTap: () => context.push('/orders/${order.id}'),
         );
       },
     );

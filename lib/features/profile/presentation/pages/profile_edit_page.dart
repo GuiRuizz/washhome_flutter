@@ -117,7 +117,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                       backgroundColor: AppColors.primary.withValues(alpha: 0.15),
                       backgroundImage: avatar,
                       child: avatar == null
-                          ? Icon(PhosphorIcons.user, size: 48, color: AppColors.primary)
+                          ? Icon(PhosphorIcons.user, size: 48, color: AppColors.primaryOn(context))
                           : null,
                     ),
                     Positioned(
