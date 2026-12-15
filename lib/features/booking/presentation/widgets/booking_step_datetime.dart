@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/domain/entities/order.dart' show TimeSlot;
 import '../../../../core/providers.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_chip.dart';
 import '../../../../core/widgets/wh_state_views.dart';
+
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../booking_controller.dart';
 
-final timeSlotsProvider =
-    FutureProvider.family<List<TimeSlot>, DateTime>((ref, date) {
+final timeSlotsProvider = FutureProvider.family<List<TimeSlot>, DateTime>((
+  ref,
+  date,
+) {
   return ref.read(serviceRepositoryProvider).getTimeSlots(date);
 });
 
@@ -22,7 +27,11 @@ class BookingStepDateTime extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final booking = ref.watch(bookingControllerProvider);
-    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
     final days = List.generate(14, (index) => today.add(Duration(days: index)));
     final selectedDate = booking.selectedDate ?? days.first;
     final slots = ref.watch(timeSlotsProvider(selectedDate));
@@ -30,7 +39,10 @@ class BookingStepDateTime extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Quando você prefere?', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          'Quando você prefere?',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 6),
         Text(
           'Peça agora ou escolha um dia e um horário disponíveis.',
@@ -38,7 +50,8 @@ class BookingStepDateTime extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         WHCard(
-          onTap: () => ref.read(bookingControllerProvider.notifier).setOnDemand(),
+          onTap: () =>
+              ref.read(bookingControllerProvider.notifier).setOnDemand(),
           borderColor: booking.onDemand ? AppColors.primary : null,
           child: Row(
             children: [
@@ -48,7 +61,10 @@ class BookingStepDateTime extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Agora', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Agora',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     Text(
                       'Chamamos os Washers disponíveis assim que o pagamento for confirmado. '
                       'Se ninguém aceitar em 5 minutos, o valor é estornado.',
@@ -61,10 +77,13 @@ class BookingStepDateTime extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text('Ou agende: próximos 14 dias', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Ou agende: próximos 14 dias',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 78,
+          height: 76,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: days.length,
@@ -72,19 +91,18 @@ class BookingStepDateTime extends ConsumerWidget {
             itemBuilder: (context, index) {
               final day = days[index];
               final selected = _sameDay(day, selectedDate);
-              final weekday = DateFormat('EEE', 'pt_BR')
-                  .format(day)
-                  .replaceAll('.', '')
-                  .substring(0, 3)
-                  .toUpperCase();
+              final weekday = DateFormat(
+                'EEE',
+                'pt_BR',
+              ).format(day).replaceAll('.', '').substring(0, 3).toUpperCase();
               return SizedBox(
-                width: 68,
+                width: 76, // square date tile: list height = tile width
                 child: WHChip(
-                  label: '${day.day} $weekday',
+                  label: '${day.day}',
+                  sublabel: weekday,
                   selected: selected,
-                  onSelected: () => ref
-                      .read(bookingControllerProvider.notifier)
-                      .setDate(day),
+                  onSelected: () =>
+                      ref.read(bookingControllerProvider.notifier).setDate(day),
                 ),
               );
             },
@@ -95,23 +113,26 @@ class BookingStepDateTime extends ConsumerWidget {
         const SizedBox(height: 12),
         switch (slots) {
           AsyncData(:final value) => Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                // Past slots of today can't be booked.
-                for (final slot in value.where((s) => s.start.isAfter(DateTime.now())))
-                  WHChip(
-                    label: Formatters.time(slot.start),
-                    enabled: slot.available,
-                    selected: !booking.onDemand &&
-                        booking.selectedTime != null &&
-                        slot.start == booking.selectedTime,
-                    onSelected: () => ref
-                        .read(bookingControllerProvider.notifier)
-                        .setTime(slot.start),
-                  ),
-              ],
-            ),
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              // Past slots of today can't be booked.
+              for (final slot in value.where(
+                (s) => s.start.isAfter(DateTime.now()),
+              ))
+                WHChip(
+                  label: Formatters.time(slot.start),
+                  enabled: slot.available,
+                  selected:
+                      !booking.onDemand &&
+                      booking.selectedTime != null &&
+                      slot.start == booking.selectedTime,
+                  onSelected: () => ref
+                      .read(bookingControllerProvider.notifier)
+                      .setTime(slot.start),
+                ),
+            ],
+          ),
           AsyncError(:final error) => WHErrorState(message: error.toString()),
           AsyncLoading() => const WHLoadingState(),
         },
