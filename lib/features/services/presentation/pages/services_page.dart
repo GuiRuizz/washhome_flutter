@@ -63,7 +63,7 @@ class ServicesPage extends ConsumerWidget {
                         vehicleType: primary?.type ?? VehicleType.hatch,
                         multipliers: value.multipliers,
                       ).total,
-                      onTap: () => context.go('/booking'),
+                      onTap: () => context.push('/booking'),
                     ),
                   ),
                 const SizedBox(height: 20),

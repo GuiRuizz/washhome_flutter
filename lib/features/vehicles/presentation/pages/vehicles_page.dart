@@ -20,7 +20,7 @@ class VehiclesPage extends ConsumerWidget {
     return Scaffold(
       appBar: const WHAppBar(title: 'Meus veículos'),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('/vehicles/new'),
+        onPressed: () => context.push('/vehicles/new'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         child: Icon(PhosphorIcons.plus),
@@ -41,7 +41,7 @@ class VehiclesPage extends ConsumerWidget {
                 message: 'Você ainda não cadastrou nenhum veículo.',
                 icon: PhosphorIcons.car,
                 actionLabel: 'Adicionar veículo',
-                onAction: () => context.go('/vehicles/new'),
+                onAction: () => context.push('/vehicles/new'),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(vehiclesControllerProvider),
@@ -52,7 +52,7 @@ class VehiclesPage extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final vehicle = value[index];
                     return WHCard(
-                      onTap: () => context.go('/vehicles/${vehicle.id}/edit'),
+                      onTap: () => context.push('/vehicles/${vehicle.id}/edit'),
                       child: Row(
                         children: [
                           Container(
@@ -99,7 +99,7 @@ class VehiclesPage extends ConsumerWidget {
                           PopupMenuButton<String>(
                             onSelected: (option) async {
                               if (option == 'edit') {
-                                context.go('/vehicles/${vehicle.id}/edit');
+                                context.push('/vehicles/${vehicle.id}/edit');
                               } else if (option == 'delete') {
                                 final confirm = await showDialog<bool>(
                                       context: context,

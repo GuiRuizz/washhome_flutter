@@ -99,7 +99,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () => context.go('/auth/forgot'),
+                        onPressed: () => context.push('/auth/forgot'),
                         child: Text(l10n.forgotPassword),
                       ),
                     ),
@@ -120,7 +120,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         TextButton(
-                          onPressed: () => context.go('/auth/register'),
+                          onPressed: () => context.push('/auth/register'),
                           child: Text(l10n.register),
                         ),
                       ],

@@ -210,12 +210,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       return;
     }
     final returnTo = widget.returnTo;
-    if (returnTo == null) {
-      context.go('/addresses');
-    } else if (context.canPop()) {
+    if (context.canPop()) {
       context.pop();
     } else {
-      context.go(returnTo);
+      context.go(returnTo ?? '/addresses');
     }
   }
 

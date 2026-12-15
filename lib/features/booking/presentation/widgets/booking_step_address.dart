@@ -85,7 +85,7 @@ class BookingStepAddress extends ConsumerWidget {
           AsyncLoading() => const WHLoadingState(),
         },
         TextButton.icon(
-          onPressed: () => context.go('/addresses/new'),
+          onPressed: () => context.push('/addresses/new'),
           icon: Icon(PhosphorIcons.plus),
           label: const Text('Cadastrar endereço agora'),
         ),

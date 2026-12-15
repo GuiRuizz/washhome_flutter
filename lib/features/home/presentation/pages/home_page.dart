@@ -32,7 +32,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   void _selectAddress(List<Address> addresses) {
     if (addresses.isEmpty) {
-      context.go('/addresses/new');
+      context.push('/addresses/new');
       return;
     }
     showModalBottomSheet<void>(
@@ -61,7 +61,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  context.go('/addresses/new');
+                  context.push('/addresses/new');
                 },
                 icon: Icon(PhosphorIcons.plus),
                 label: const Text('Adicionar endereço'),
@@ -183,7 +183,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 child: _HeroCard(
-                  onTap: () => context.go('/booking'),
+                  onTap: () => context.push('/booking'),
                 ),
               ),
             ),
@@ -209,7 +209,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           compact: true,
                           price: calculate.call(service: service, vehicleType: VehicleType.hatch)
                               .total,
-                          onTap: () => context.go('/booking'),
+                          onTap: () => context.push('/booking'),
                         );
                       },
                     ),
@@ -243,7 +243,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _Shortcut(
                     icon: PhosphorIcons.car,
                     label: 'Meus veículos',
-                    onTap: () => context.go('/vehicles'),
+                    onTap: () => context.push('/vehicles'),
                   ),
                   _Shortcut(
                     icon: PhosphorIcons.receipt,
@@ -253,12 +253,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _Shortcut(
                     icon: PhosphorIcons.mapPin,
                     label: 'Endereços',
-                    onTap: () => context.go('/addresses'),
+                    onTap: () => context.push('/addresses'),
                   ),
                   _Shortcut(
                     icon: PhosphorIcons.sparkle,
                     label: 'Serviços',
-                    onTap: () => context.go('/services'),
+                    onTap: () => context.push('/services'),
                   ),
 
                 ]),
@@ -349,7 +349,7 @@ class _ActiveOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (order.status.progressIndex + 1) / 6;
     return WHCard(
-      onTap: () => context.go('/tracking/${order.id}'),
+      onTap: () => context.push('/tracking/${order.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

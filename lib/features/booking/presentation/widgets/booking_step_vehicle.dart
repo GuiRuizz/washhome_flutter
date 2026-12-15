@@ -45,7 +45,7 @@ class BookingStepVehicle extends ConsumerWidget {
           AsyncLoading() => const WHLoadingState(),
         },
         TextButton.icon(
-          onPressed: () => context.go('/vehicles/new'),
+          onPressed: () => context.push('/vehicles/new'),
           icon: Icon(PhosphorIcons.plus),
           label: const Text('Cadastrar veículo agora'),
         ),

@@ -100,7 +100,7 @@ class OrderDetailPage extends ConsumerWidget {
                   WHButton(
                     label: 'Acompanhar pedido',
                     icon: const Icon(Icons.map, color: AppColors.white, size: 18),
-                    onPressed: () => context.go('/tracking/${order.id}'),
+                    onPressed: () => context.push('/tracking/${order.id}'),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -144,7 +144,7 @@ class OrderDetailPage extends ConsumerWidget {
                   label: 'Repetir pedido',
                   style: WHButtonStyle.secondary,
                   icon: Icon(Icons.repeat, color: AppColors.primaryOn(context), size: 18),
-                  onPressed: () => context.go('/booking', extra: order),
+                  onPressed: () => context.push('/booking', extra: order),
                 ),
                 const SizedBox(height: 20),
                 WHCard(

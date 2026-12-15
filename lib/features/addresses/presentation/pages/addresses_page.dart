@@ -19,7 +19,7 @@ class AddressesPage extends ConsumerWidget {
     return Scaffold(
       appBar: const WHAppBar(title: 'Endereços'),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('/addresses/new'),
+        onPressed: () => context.push('/addresses/new'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         child: Icon(PhosphorIcons.plus),
@@ -38,7 +38,7 @@ class AddressesPage extends ConsumerWidget {
                 message: 'Cadastre um endereço para receber a lavagem.',
                 icon: PhosphorIcons.mapPin,
                 actionLabel: 'Adicionar endereço',
-                onAction: () => context.go('/addresses/new'),
+                onAction: () => context.push('/addresses/new'),
               )
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
@@ -47,7 +47,7 @@ class AddressesPage extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final address = value[index];
                   return WHCard(
-                    onTap: () => context.go('/addresses/new?edit=${address.id}'),
+                    onTap: () => context.push('/addresses/new?edit=${address.id}'),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

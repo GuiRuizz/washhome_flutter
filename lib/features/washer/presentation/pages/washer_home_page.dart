@@ -100,7 +100,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: WHCard(
                           borderColor: AppColors.primary,
-                          onTap: () => context.go('/washer/jobs/${order.id}'),
+                          onTap: () => context.push('/washer/jobs/${order.id}'),
                           child: _JobSummary(order: order),
                         ),
                       ),
@@ -162,7 +162,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
               for (final order in history)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  onTap: () => context.go('/washer/jobs/${order.id}'),
+                  onTap: () => context.push('/washer/jobs/${order.id}'),
                   title: Text(order.title),
                   subtitle: Text(Formatters.dateTime(order.scheduledAt)),
                   trailing: Text(Formatters.currency(order.total)),

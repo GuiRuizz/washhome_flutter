@@ -75,7 +75,7 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
       return;
     }
-    context.go('/vehicles');
+    context.canPop() ? context.pop() : context.go('/vehicles');
   }
 
   @override
