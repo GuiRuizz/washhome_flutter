@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/domain/entities/user.dart';
 
 abstract interface class AuthRepository {
@@ -13,6 +14,7 @@ abstract interface class AuthRepository {
     bool asWasher = false,
   });
   Future<void> forgotPassword(String email);
-  Future<User> updateProfile(User user);
+  /// Saves name and phone; [photo], when given, replaces the profile photo.
+  Future<User> updateProfile(User user, {XFile? photo});
   Future<void> logout();
 }

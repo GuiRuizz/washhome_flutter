@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/domain/entities/user.dart';
+import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/masks.dart';
 import '../../../../core/utils/validators.dart';
@@ -26,7 +28,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  File? _pickedPhoto;
+  XFile? _pickedPhoto;
   bool _saving = false;
 
   @override
@@ -48,13 +50,11 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
 
   ImageProvider? _avatarFor(User? user) {
     final picked = _pickedPhoto;
-    if (picked != null) return FileImage(picked);
+    // Preview of the picked file; works on mobile and web (blob URL).
+    if (picked != null) return kIsWeb ? NetworkImage(picked.path) : FileImage(File(picked.path));
     final photo = user?.photoUrl;
     if (photo == null || photo.isEmpty) return null;
-    if (photo.startsWith('/') || photo.startsWith('file://')) {
-      return FileImage(File(photo.replaceFirst('file://', '')));
-    }
-    return NetworkImage(photo);
+    return NetworkImage(ref.read(apiClientProvider).mediaUrl(photo));
   }
 
   Future<void> _pickPhoto() async {
@@ -64,7 +64,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       imageQuality: 85,
       maxWidth: 720,
     );
-    if (image != null && mounted) setState(() => _pickedPhoto = File(image.path));
+    if (image != null && mounted) setState(() => _pickedPhoto = image);
   }
 
   Future<void> _save() async {
@@ -78,11 +78,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
-        photoUrl: _pickedPhoto?.path ?? current.photoUrl,
       );
-      await ref.read(authControllerProvider.notifier).updateProfile(updated);
+      await ref.read(authControllerProvider.notifier).updateProfile(updated, photo: _pickedPhoto);
       if (!mounted) return;
-      Navigator.of(context).pop();
+      WHAppBar.back(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Perfil atualizado')),
       );

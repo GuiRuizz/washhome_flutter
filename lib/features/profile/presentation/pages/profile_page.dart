@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/domain/entities/enums.dart';
+import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
@@ -47,10 +46,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   ImageProvider? _avatar(String? photo) {
     if (photo == null || photo.isEmpty) return null;
-    if (photo.startsWith('/') || photo.startsWith('file://')) {
-      return FileImage(File(photo.replaceFirst('file://', '')));
-    }
-    return NetworkImage(photo);
+    // API paths ("media/avatars/...") resolve against the API; Google's are absolute.
+    return NetworkImage(ref.read(apiClientProvider).mediaUrl(photo));
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../core/domain/entities/user.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/app_storage.dart';
@@ -66,12 +68,16 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> updateProfile(User user) async {
-    final data = await _api.patch('/users/me', body: {
-      'name': user.name,
-      'phone': user.phone,
-      'photoUrl': user.photoUrl,
-    });
+  Future<User> updateProfile(User user, {XFile? photo}) async {
+    // The photo has its own upload; photoUrl is not sent here (the API only
+    // takes absolute URLs in it, and the stored one is an API path).
+    var data = await _api.patch('/users/me', body: {'name': user.name, 'phone': user.phone});
+    if (photo != null) {
+      final form = FormData.fromMap({
+        'photo': MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name),
+      });
+      data = await _api.upload('/users/me/photo', form, method: 'PUT');
+    }
     final updated = _userFromResponse(data);
     await _storage.setCurrentUser(updated);
     return updated;

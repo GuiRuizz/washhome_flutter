@@ -59,9 +59,9 @@ class ApiClient {
     return _request('DELETE', path, auth: auth);
   }
 
-  /// Multipart upload (photos).
-  Future<dynamic> upload(String path, FormData form) {
-    return _request('POST', path, body: form);
+  /// Multipart upload (photos). The profile photo is a PUT.
+  Future<dynamic> upload(String path, FormData form, {String method = 'POST'}) {
+    return _request(method, path, body: form);
   }
 
   /// Random key for the Idempotency-Key header: one key per user action, so a
