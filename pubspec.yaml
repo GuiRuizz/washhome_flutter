@@ -59,6 +59,7 @@ dependencies:
   flutter_stripe: ^16.0.0
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.3
+  flutter_dotenv: ^6.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -89,6 +90,8 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    # Local config, copied from .env.example; the build fails without it.
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

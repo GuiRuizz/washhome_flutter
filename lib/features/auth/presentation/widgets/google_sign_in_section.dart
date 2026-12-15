@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/network/api_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../auth_controller.dart';
@@ -14,7 +15,7 @@ import 'google_web_button_stub.dart' if (dart.library.js_interop) 'google_web_bu
 /// API's GOOGLE_CLIENT_IDS). Without it the Google option is hidden, as on
 /// the web. Android/iOS use it as serverClientId so the ID token's audience
 /// is this client.
-const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+final googleClientId = ApiConfig.googleClientId;
 
 Future<void>? _initialized;
 Future<void> _initGoogle() => _initialized ??= GoogleSignIn.instance.initialize(

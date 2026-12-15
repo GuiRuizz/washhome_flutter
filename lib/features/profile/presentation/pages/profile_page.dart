@@ -137,21 +137,26 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 children: [
                   Text('Aparência', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 12),
-                  SegmentedButton<ThemePreference>(
-                    segments: [
-                      for (final preference in ThemePreference.values)
-                        ButtonSegment<ThemePreference>(
-                          value: preference,
-                          label: Text(preference.label),
-                        ),
-                    ],
-                    selected: {themePreference},
-                    onSelectionChanged: (selection) {
-                      if (selection.isEmpty) return;
-                      ref
-                          .read(themeControllerProvider.notifier)
-                          .setPreference(selection.first);
-                    },
+                  Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SegmentedButton<ThemePreference>(
+                        segments: [
+                          for (final preference in ThemePreference.values)
+                            ButtonSegment<ThemePreference>(
+                              value: preference,
+                              label: Text(preference.label),
+                            ),
+                        ],
+                        selected: {themePreference},
+                        onSelectionChanged: (selection) {
+                          if (selection.isEmpty) return;
+                          ref
+                              .read(themeControllerProvider.notifier)
+                              .setPreference(selection.first);
+                        },
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SwitchListTile(

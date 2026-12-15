@@ -72,7 +72,7 @@ inicial. Agora qualquer mudança no estado do splash notifica o roteador.
 ## Integração com washhome_go
 
 Foi adicionada uma camada `ApiClient` baseada em Dio (`lib/core/network`) e repositórios `api_*` por feature.
-A URL vem de `--dart-define=API_BASE_URL=...` (padrão `http://localhost:8080/api/v1`). Os
+A URL vem de `API_BASE_URL` no `.env`, lido com `flutter_dotenv` (padrão `http://localhost:8080/api/v1`). Os
 repositórios mock foram removidos: o app fala só com a API Go (`/api/v1`, envelope `{data: ...}`),
 como o web, para não manter duas versões de cada regra.
 Tokens de acesso/refresh ficam no `flutter_secure_storage`; o client tenta refresh automático em 401.
