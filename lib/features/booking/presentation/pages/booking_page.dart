@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/order.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_stepper.dart';
+import '../../../services/presentation/widgets/service_car_viewer.dart';
+import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../booking_controller.dart';
+import '../../domain/entities/booking_state.dart';
 import '../widgets/booking_step_address.dart';
 import '../widgets/booking_step_datetime.dart';
 import '../widgets/booking_step_service.dart';
@@ -47,6 +51,21 @@ class _BookingPageState extends ConsumerState<BookingPage> {
         3 => const BookingStepDateTime(),
         _ => const BookingStepSummary(),
       };
+
+  /// The car being set up in the service step, acting out the chosen service.
+  Widget _serviceCar(BookingState booking) {
+    final car = booking.cars.elementAtOrNull(booking.activeCar) ?? booking.cars.firstOrNull;
+    final vehicle = ref
+        .watch(vehiclesControllerProvider)
+        .value
+        ?.where((v) => v.id == car?.vehicleId)
+        .firstOrNull;
+    return ServiceCarViewer(
+      serviceId: car?.serviceId,
+      vehicleType: vehicle?.type ?? VehicleType.hatch,
+      vehicleColor: vehicle?.color ?? '',
+    );
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -104,6 +123,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 labels: controller.stepLabels,
               ),
             ),
+            if (booking.step == 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: _serviceCar(booking),
+              ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),

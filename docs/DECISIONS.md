@@ -77,6 +77,13 @@ repositórios mock foram removidos: o app fala só com a API Go (`/api/v1`, enve
 como o web, para não manter duas versões de cada regra.
 Tokens de acesso/refresh ficam no `flutter_secure_storage`; o client tenta refresh automático em 401.
 
+## Carro 3D na etapa de serviços
+
+O carro é o mesmo do site (Three.js), mostrado em uma WebView (`ServiceCarViewer`), para não manter
+dois modelos. A página `assets/service_car/viewer.html` é gerada: não edite. Para atualizar, rode
+`npm run build:flutter` no `washhome_react`. É só um carro por tela, fixo fora da área que rola, porque
+ele captura os arrastes. Na web, no desktop ou se a página falhar, ele some e os cards seguem normais.
+
 ## Tela temporária removida
 
 A rota `/design-system` e o arquivo `design_system_page.dart` foram removidos ao final,
