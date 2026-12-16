@@ -63,8 +63,21 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> forgotPassword(String email) async {
-    await _api.post('/auth/forgot-password', body: {'email': email.trim()});
+  Future<String?> forgotPassword(String email) async {
+    final data = await _api.post('/auth/forgot-password', body: {'email': email.trim()});
+    return data is Map ? data['resetCode'] as String? : null;
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _api.post(
+      '/auth/reset-password',
+      body: {'email': email.trim(), 'code': code, 'newPassword': newPassword},
+    );
   }
 
   @override

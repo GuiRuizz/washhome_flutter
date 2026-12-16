@@ -13,7 +13,10 @@ abstract interface class AuthRepository {
     required String password,
     bool asWasher = false,
   });
-  Future<void> forgotPassword(String email);
+  /// E-mails a 6-digit code. Returns it only when a local API has no e-mail
+  /// provider, for testing.
+  Future<String?> forgotPassword(String email);
+  Future<void> resetPassword({required String email, required String code, required String newPassword});
   /// Saves name and phone; [photo], when given, replaces the profile photo.
   Future<User> updateProfile(User user, {XFile? photo});
   Future<void> logout();
