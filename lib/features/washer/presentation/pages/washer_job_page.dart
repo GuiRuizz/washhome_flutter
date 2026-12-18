@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/domain/entities/address.dart';
 import '../../../../core/domain/entities/enums.dart';
@@ -106,6 +107,14 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
     }
   }
 
+  /// Opens the route in Google Maps / Waze (or their website when the app is not installed).
+  Future<void> _openRoute(String url) async {
+    final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((_) => false);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível abrir a rota')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final orderAsync = ref.watch(liveOrderProvider(widget.orderId));
@@ -127,7 +136,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
     final label = _advanceLabel[order.status];
     final address = order.address;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
         WHCard(
           child: Column(
@@ -180,6 +189,33 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
           ),
         ),
         const SizedBox(height: 16),
+        if (order.status == OrderStatus.onTheWay) ...[
+          Row(
+            children: [
+              Expanded(
+                child: WHButton(
+                  label: 'Google Maps',
+                  expanded: true,
+                  style: WHButtonStyle.secondary,
+                  icon: Icon(Icons.map, color: AppColors.primaryOn(context), size: 18),
+                  onPressed: () => _openRoute(
+                    'https://www.google.com/maps/dir/?api=1&destination=${address.lat},${address.lng}&travelmode=driving',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: WHButton(
+                  label: 'Waze',
+                  style: WHButtonStyle.secondary,
+                  icon: Icon(Icons.navigation, color: AppColors.primaryOn(context), size: 18),
+                  onPressed: () => _openRoute('https://waze.com/ul?ll=${address.lat},${address.lng}&navigate=yes'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
         if (order.status == OrderStatus.washing) ...[
           WasherCompletionCard(order: order),
           const SizedBox(height: 16),

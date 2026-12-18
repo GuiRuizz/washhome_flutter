@@ -46,7 +46,7 @@ class VehiclesPage extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(vehiclesControllerProvider),
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+                  padding: EdgeInsets.fromLTRB(20, 20, 20, 100 + MediaQuery.paddingOf(context).bottom),
                   itemCount: value.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {

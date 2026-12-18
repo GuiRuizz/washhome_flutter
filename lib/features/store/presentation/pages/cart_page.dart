@@ -74,7 +74,7 @@ class _CartPageState extends ConsumerState<CartPage> {
   Widget _content(BuildContext context, Cart cart) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
         for (final line in cart.items)
           Padding(

@@ -25,7 +25,7 @@ class StoreOrdersPage extends ConsumerWidget {
         AsyncData(:final value) => RefreshIndicator(
             onRefresh: () async => ref.invalidate(storeOrdersProvider),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
                 for (final o in value)
                   ListTile(

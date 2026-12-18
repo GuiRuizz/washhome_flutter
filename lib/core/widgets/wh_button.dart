@@ -70,11 +70,15 @@ class WHButton extends StatelessWidget {
                           icon!,
                           const SizedBox(width: 10),
                         ],
-                        Text(
-                          label,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: foreground,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: foreground,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
