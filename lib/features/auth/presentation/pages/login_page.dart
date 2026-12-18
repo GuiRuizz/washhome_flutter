@@ -8,6 +8,7 @@ import '../../../../core/widgets/wh_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
 import '../widgets/google_sign_in_section.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -96,21 +97,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ),
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => context.push('/auth/forgot'),
-                        child: Text(l10n.forgotPassword),
+                    if (ref.watch(featureOnProvider(Feature.passwordReset)))
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => context.push('/auth/forgot'),
+                          child: Text(l10n.forgotPassword),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 8),
                     WHButton(
                       label: l10n.login,
                       onPressed: _submit,
                       loading: auth.isLoading,
                     ),
-                    const SizedBox(height: 28),
-                    const GoogleSignInSection(),
+                    if (ref.watch(featureOnProvider(Feature.googleLogin))) ...[
+                      const SizedBox(height: 28),
+                      const GoogleSignInSection(),
+                    ],
                     const SizedBox(height: 32),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

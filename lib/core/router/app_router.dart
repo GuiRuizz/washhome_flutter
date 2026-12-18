@@ -35,6 +35,7 @@ import '../../features/store/presentation/pages/store_page.dart';
 import '../../features/washer/presentation/pages/wallet_page.dart';
 import '../../features/washer/presentation/pages/washer_home_page.dart';
 import '../../features/washer/presentation/pages/washer_job_page.dart';
+import '../features/feature_flags.dart';
 import '../widgets/placeholder_page.dart';
 
 /// Notifies GoRouter when auth/onboarding state changes.
@@ -50,18 +51,22 @@ class RouterRefresh extends ChangeNotifier {
         _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
     _splashSub =
         _ref.listen(splashControllerProvider, (_, _) => notifyListeners());
+    _featuresSub =
+        _ref.listen(featureFlagsProvider.select((f) => f.value), (_, _) => notifyListeners());
   }
 
   final Ref _ref;
   ProviderSubscription<dynamic>? _authSub;
   ProviderSubscription<dynamic>? _onboardingSub;
   ProviderSubscription<dynamic>? _splashSub;
+  ProviderSubscription<dynamic>? _featuresSub;
 
   @override
   void dispose() {
     _authSub?.close();
     _onboardingSub?.close();
     _splashSub?.close();
+    _featuresSub?.close();
     super.dispose();
   }
 }
@@ -93,6 +98,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     }
 
     final isAuthRoute = location.startsWith('/auth');
+    final switchedOff = featureRedirect(
+      location,
+      (f) => ref.read(featureOnProvider(f)),
+      auth.value == null ? '/auth/login' : home(),
+    );
+    if (switchedOff != null) return switchedOff;
     if (auth.value == null) return isAuthRoute ? null : '/auth/login';
     if (isAuthRoute) return home();
     // Washers only see their area and the profile; customers never see it.

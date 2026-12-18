@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/domain/entities/user.dart';
+import '../../../../core/features/feature_flags.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
 
@@ -24,7 +25,7 @@ class MainShell extends ConsumerWidget {
       _washer = 4,
       _wallet = 5;
 
-  static List<ShellTab> tabsFor({required bool washer}) => washer
+  static List<ShellTab> tabsFor({required bool washer, bool store = true}) => (washer
       ? [
           (branch: _washer, icon: PhosphorIcons.wrench, label: 'Serviços'),
           (branch: _wallet, icon: PhosphorIcons.wallet, label: 'Carteira'),
@@ -40,12 +41,14 @@ class MainShell extends ConsumerWidget {
           ),
           (branch: _store, icon: PhosphorIcons.shoppingBag, label: 'Loja'),
           (branch: _profile, icon: PhosphorIcons.user, label: 'Perfil'),
-        ];
+        ])
+      .where((t) => store || t.branch != _store)
+      .toList();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final washer = ref.watch(authControllerProvider).value?.isWasher ?? false;
-    final tabs = tabsFor(washer: washer);
+    final tabs = tabsFor(washer: washer, store: ref.watch(featureOnProvider(Feature.store)));
     final current = tabs.indexWhere(
       (t) => t.branch == navigationShell.currentIndex,
     );

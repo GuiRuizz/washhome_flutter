@@ -22,6 +22,8 @@ class ApiClient {
         headers: const {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
+          // The API applies the app's feature flags to these requests.
+          'X-Client-Platform': 'app',
         },
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 20),

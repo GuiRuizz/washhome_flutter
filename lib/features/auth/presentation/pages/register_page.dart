@@ -9,6 +9,7 @@ import '../../../../core/widgets/wh_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
 import '../widgets/google_sign_in_section.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -124,8 +125,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       onPressed: _submit,
                       loading: auth.isLoading,
                     ),
-                    const SizedBox(height: 28),
-                    const GoogleSignInSection(),
+                    if (ref.watch(featureOnProvider(Feature.googleLogin))) ...[
+                      const SizedBox(height: 28),
+                      const GoogleSignInSection(),
+                    ],
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

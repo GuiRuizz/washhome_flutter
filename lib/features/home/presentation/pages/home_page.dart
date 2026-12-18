@@ -19,6 +19,7 @@ import '../../../auth/presentation/auth_controller.dart';
 import '../../../orders/presentation/orders_stream.dart';
 import '../../../services/presentation/catalog_controller.dart';
 import '../../../services/presentation/widgets/service_card.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -179,14 +180,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: _ActiveOrderCard(order: activeOrder),
                 ),
               ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: _HeroCard(
-                  onTap: () => context.push('/booking'),
+            if (ref.watch(featureOnProvider(Feature.booking)))
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: _HeroCard(
+                    onTap: () => context.push('/booking'),
+                  ),
                 ),
               ),
-            ),
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
