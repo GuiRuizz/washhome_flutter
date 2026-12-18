@@ -9,6 +9,7 @@ import '../../services/presentation/catalog_controller.dart';
 import '../../vehicles/presentation/vehicles_controller.dart';
 import '../domain/entities/booking_state.dart';
 import 'booking_quote.dart';
+import '../../../core/features/feature_flags.dart';
 
 final bookingControllerProvider =
     NotifierProvider<BookingController, BookingState>(BookingController.new);
@@ -165,7 +166,9 @@ class BookingController extends Notifier<BookingState> {
         discount: quote.discount,
         total: quote.total,
         paymentMethod: state.paymentMethod,
-        couponCode: state.couponApplied ? state.couponCode : null,
+        couponCode: state.couponApplied && ref.read(featureOnProvider(Feature.coupons))
+            ? state.couponCode
+            : null,
         createdAt: DateTime.now(),
       );
       final created = await ref.read(orderRepositoryProvider).createOrder(order);

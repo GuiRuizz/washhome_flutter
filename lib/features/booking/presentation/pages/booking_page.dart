@@ -18,6 +18,7 @@ import '../widgets/booking_step_datetime.dart';
 import '../widgets/booking_step_service.dart';
 import '../widgets/booking_step_summary.dart';
 import '../widgets/booking_step_vehicle.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
   const BookingPage({super.key, this.repeatOrder});
@@ -123,7 +124,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 labels: controller.stepLabels,
               ),
             ),
-            if (booking.step == 1)
+            if (booking.step == 1 && ref.watch(featureOnProvider(Feature.service3d)))
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: _serviceCar(booking),

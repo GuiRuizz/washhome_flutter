@@ -13,6 +13,7 @@ import '../../../services/presentation/catalog_controller.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../booking_controller.dart';
 import '../booking_quote.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class BookingStepSummary extends ConsumerStatefulWidget {
   const BookingStepSummary({super.key});
@@ -103,36 +104,38 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        Text('Cupom de desconto', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _couponController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(hintText: 'BEMVINDO10'),
+        if (ref.watch(featureOnProvider(Feature.coupons))) ...[
+          const SizedBox(height: 20),
+          Text('Cupom de desconto', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _couponController,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(hintText: 'BEMVINDO10'),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            WHButton(
-              label: 'Aplicar',
-              expanded: false,
-              height: 52,
-              loading: _checkingCoupon,
-              onPressed: _applyCoupon,
+              const SizedBox(width: 10),
+              WHButton(
+                label: 'Aplicar',
+                expanded: false,
+                height: 52,
+                loading: _checkingCoupon,
+                onPressed: _applyCoupon,
+              ),
+            ],
+          ),
+          if (_couponMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _couponMessage!,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: booking.couponApplied ? AppColors.success : AppColors.error,
+                  ),
             ),
           ],
-        ),
-        if (_couponMessage != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            _couponMessage!,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: booking.couponApplied ? AppColors.success : AppColors.error,
-                ),
-          ),
         ],
         const SizedBox(height: 24),
         Text('Forma de pagamento', style: Theme.of(context).textTheme.titleMedium),

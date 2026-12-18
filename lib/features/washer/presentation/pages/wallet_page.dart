@@ -15,6 +15,7 @@ import '../../../../core/widgets/wh_section_header.dart';
 import '../../../../core/widgets/wh_state_views.dart';
 import '../../domain/washer_models.dart';
 import '../washer_providers.dart';
+import '../../../../core/features/feature_flags.dart';
 
 String _cents(int value) => Formatters.currency(value / 100);
 
@@ -41,7 +42,14 @@ class WalletPage extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _Balances(wallet: value),
                   const SizedBox(height: 16),
-                  _Withdraw(wallet: value),
+                  if (ref.watch(featureOnProvider(Feature.walletPayouts)))
+                    _Withdraw(wallet: value)
+                  else
+                    const WHCard(
+                      child: Text(
+                        'Os saques avulsos estão pausados no momento. O repasse automático continua na data acima.',
+                      ),
+                    ),
                 ],
                 const SizedBox(height: 24),
                 _Statement(wallet: value),

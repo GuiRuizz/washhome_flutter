@@ -20,6 +20,7 @@ import '../widgets/order_status_timeline.dart';
 import '../widgets/response_deadline.dart';
 import '../widgets/service_photos_card.dart';
 import '../widgets/rating_bottom_sheet.dart';
+import '../../../../core/features/feature_flags.dart';
 
 class OrderDetailPage extends ConsumerWidget {
   const OrderDetailPage({super.key, required this.orderId});
@@ -96,7 +97,7 @@ class OrderDetailPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 ServicePhotosCard(order: order),
                 const SizedBox(height: 16),
-                if (order.status.isActive) ...[
+                if (order.status.isActive && ref.watch(featureOnProvider(Feature.tracking))) ...[
                   WHButton(
                     label: 'Acompanhar pedido',
                     icon: const Icon(Icons.map, color: AppColors.white, size: 18),
@@ -104,7 +105,8 @@ class OrderDetailPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (order.status == OrderStatus.completed) ...[
+                if (order.status == OrderStatus.completed &&
+                    (review != null || ref.watch(featureOnProvider(Feature.reviews)))) ...[
                   if (review == null)
                     WHButton(
                       label: 'Avaliar atendimento',
@@ -140,12 +142,13 @@ class OrderDetailPage extends ConsumerWidget {
                     ),
                   const SizedBox(height: 12),
                 ],
-                WHButton(
-                  label: 'Repetir pedido',
-                  style: WHButtonStyle.secondary,
-                  icon: Icon(Icons.repeat, color: AppColors.primaryOn(context), size: 18),
-                  onPressed: () => context.push('/booking', extra: order),
-                ),
+                if (ref.watch(featureOnProvider(Feature.booking)))
+                  WHButton(
+                    label: 'Repetir pedido',
+                    style: WHButtonStyle.secondary,
+                    icon: Icon(Icons.repeat, color: AppColors.primaryOn(context), size: 18),
+                    onPressed: () => context.push('/booking', extra: order),
+                  ),
                 const SizedBox(height: 20),
                 WHCard(
                   child: Column(
