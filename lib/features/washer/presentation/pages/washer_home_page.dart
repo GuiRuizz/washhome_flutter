@@ -73,7 +73,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
       body: RefreshIndicator(
         onRefresh: () async => refreshWasher(ref),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (profile case AsyncData(:final value))
               WHCard(
@@ -185,28 +185,35 @@ class _Stats extends ConsumerWidget {
     final earnings = ref.watch(earningsProvider);
     final wallet = hasPix ? ref.watch(walletProvider).value : null;
     return switch (earnings) {
-      AsyncData(:final value) => GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.8,
+      // Rows instead of a fixed-ratio grid: cards grow with the text (font size, long labels).
+      AsyncData(:final value) => Column(
           children: [
-            _Stat(label: 'Ganho total', value: Formatters.currency(value.totalEarned)),
-            _Stat(
-              label: 'Na carteira · ver',
-              value: wallet == null ? '—' : Formatters.currency(wallet.balanceCents / 100),
-              onTap: () => context.go('/washer/wallet'),
+            _row(
+              _Stat(label: 'Ganho total', value: Formatters.currency(value.totalEarned)),
+              _Stat(
+                label: 'Na carteira · ver',
+                value: wallet == null ? '—' : Formatters.currency(wallet.balanceCents / 100),
+                onTap: () => context.go('/washer/wallet'),
+              ),
             ),
-            _Stat(label: 'Serviços concluídos', value: '${value.completedOrders}'),
-            _Stat(label: 'Taxa da plataforma', value: Formatters.currency(value.totalPlatformFee)),
+            const SizedBox(height: 12),
+            _row(
+              _Stat(label: 'Serviços concluídos', value: '${value.completedOrders}'),
+              _Stat(label: 'Taxa da plataforma', value: Formatters.currency(value.totalPlatformFee)),
+            ),
           ],
         ),
       AsyncError(:final error) => Text('$error', style: const TextStyle(color: AppColors.error)),
       _ => const WHLoadingState(),
     };
   }
+
+  Widget _row(Widget a, Widget b) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)],
+        ),
+      );
 }
 
 class _Stat extends StatelessWidget {

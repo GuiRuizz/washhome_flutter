@@ -69,7 +69,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     final qty = _qty.clamp(1, available < 1 ? 1 : available);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
         SizedBox(
           height: 260,

@@ -54,6 +54,12 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
     });
   }
 
+  void _removeCoupon() {
+    ref.read(bookingControllerProvider.notifier).setCouponCode('');
+    _couponController.clear();
+    setState(() => _couponMessage = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final booking = ref.watch(bookingControllerProvider);
@@ -113,17 +119,18 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
               Expanded(
                 child: TextField(
                   controller: _couponController,
+                  readOnly: booking.couponApplied,
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(hintText: 'BEMVINDO10'),
                 ),
               ),
               const SizedBox(width: 10),
               WHButton(
-                label: 'Aplicar',
+                label: booking.couponApplied ? 'Remover' : 'Aplicar',
                 expanded: false,
                 height: 52,
                 loading: _checkingCoupon,
-                onPressed: _applyCoupon,
+                onPressed: booking.couponApplied ? _removeCoupon : _applyCoupon,
               ),
             ],
           ),

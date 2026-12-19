@@ -77,7 +77,7 @@ class _StoreOrderPageState extends ConsumerState<StoreOrderPage> {
     final a = o.shippingAddress;
     final showSteps = o.status != 'pending_payment' && o.status != 'cancelled';
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
         Row(
           children: [

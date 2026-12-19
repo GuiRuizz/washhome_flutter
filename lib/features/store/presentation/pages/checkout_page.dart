@@ -79,7 +79,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     }
     final chosen = _addressId ?? list.firstOrNull?.id;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
         Text('Endereço de entrega', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
