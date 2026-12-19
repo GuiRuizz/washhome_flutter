@@ -16,6 +16,10 @@ final walletProvider = FutureProvider.autoDispose<WalletSummary>(
   (ref) => ref.read(washerRepositoryProvider).wallet(),
 );
 
+final goalsProvider = FutureProvider.autoDispose<ProviderGoals>(
+  (ref) => ref.read(washerRepositoryProvider).goals(),
+);
+
 /// The Washer's own orders, refreshed every 15 s while on screen.
 final washerJobsProvider = StreamProvider.autoDispose<List<Order>>((ref) async* {
   final repo = ref.read(washerRepositoryProvider);
@@ -40,6 +44,7 @@ void refreshWasher(WidgetRef ref, [String? orderId]) {
     ..invalidate(washerProfileProvider)
     ..invalidate(earningsProvider)
     ..invalidate(walletProvider)
+    ..invalidate(goalsProvider)
     ..invalidate(washerJobsProvider)
     ..invalidate(availableJobsProvider);
   if (orderId != null) ref.read(orderRepositoryProvider).getOrder(orderId);

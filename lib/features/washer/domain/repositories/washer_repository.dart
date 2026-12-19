@@ -18,6 +18,7 @@ abstract interface class WasherRepository {
   Future<void> openDispute(String orderId, String reason, List<XFile> photos);
 
   Future<WalletSummary> wallet();
+  Future<ProviderGoals> goals();
   Future<PayoutPreview> payoutPreview(int amountCents);
   /// [idempotencyKey]: same key for retries of one withdrawal.
   Future<WalletPayout> requestPayout(int amountCents, String idempotencyKey);

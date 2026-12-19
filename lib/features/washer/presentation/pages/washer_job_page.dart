@@ -165,7 +165,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
                 ),
               const SizedBox(height: 6),
               Text(
-                '${order.paymentMethod.label} · ${Formatters.currency(order.total)}',
+                'Você recebe ${Formatters.currency(order.earnings)}',
                 style: theme.textTheme.bodySmall,
               ),
             ],

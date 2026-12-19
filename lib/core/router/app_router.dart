@@ -32,6 +32,7 @@ import '../../features/store/presentation/pages/product_page.dart';
 import '../../features/store/presentation/pages/store_order_page.dart';
 import '../../features/store/presentation/pages/store_orders_page.dart';
 import '../../features/store/presentation/pages/store_page.dart';
+import '../../features/washer/presentation/pages/goals_page.dart';
 import '../../features/washer/presentation/pages/wallet_page.dart';
 import '../../features/washer/presentation/pages/washer_home_page.dart';
 import '../../features/washer/presentation/pages/washer_job_page.dart';
@@ -181,6 +182,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/washer/goals', builder: (context, state) => const GoalsPage()),
       GoRoute(
         path: '/washer/jobs/:orderId',
         builder: (context, state) => WasherJobPage(orderId: state.pathParameters['orderId']!),
