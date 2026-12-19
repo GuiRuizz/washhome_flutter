@@ -61,6 +61,9 @@ class ApiWasherRepository implements WasherRepository {
   Future<WalletSummary> wallet() async => WalletSummary.fromJson(_map(await _api.get('/provider/wallet')));
 
   @override
+  Future<ProviderGoals> goals() async => ProviderGoals.fromJson(_map(await _api.get('/provider/goals')));
+
+  @override
   Future<PayoutPreview> payoutPreview(int amountCents) async => PayoutPreview.fromJson(
         _map(await _api.get('/provider/wallet/preview', query: {'amountCents': amountCents})),
       );

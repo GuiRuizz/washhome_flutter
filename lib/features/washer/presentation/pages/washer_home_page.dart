@@ -16,6 +16,7 @@ import '../../../../core/widgets/wh_state_views.dart';
 import '../../../../core/widgets/wh_status_badge.dart';
 import '../../../auth/presentation/auth_controller.dart';
 import '../../../orders/presentation/widgets/response_deadline.dart';
+import '../../domain/washer_models.dart';
 import '../washer_providers.dart';
 
 class WasherHomePage extends ConsumerStatefulWidget {
@@ -136,7 +137,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                                 _JobSummary(order: order),
                                 const SizedBox(height: 12),
                                 WHButton(
-                                  label: 'Aceitar · ${Formatters.currency(order.total)}',
+                                  label: 'Aceitar · ${Formatters.currency(order.earnings)}',
                                   height: 48,
                                   loading: _accepting == order.id,
                                   onPressed: available && _accepting == null ? () => _accept(order) : null,
@@ -165,7 +166,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                   onTap: () => context.push('/washer/jobs/${order.id}'),
                   title: Text(order.title),
                   subtitle: Text(Formatters.dateTime(order.scheduledAt)),
-                  trailing: Text(Formatters.currency(order.total)),
+                  trailing: Text(Formatters.currency(order.earnings)),
                 ),
             ],
           ],
@@ -199,7 +200,14 @@ class _Stats extends ConsumerWidget {
             const SizedBox(height: 12),
             _row(
               _Stat(label: 'Serviços concluídos', value: '${value.completedOrders}'),
-              _Stat(label: 'Taxa da plataforma', value: Formatters.currency(value.totalPlatformFee)),
+              switch (closestGoal(ref.watch(goalsProvider).value?.goals ?? const [])) {
+                final c? => _Stat(
+                    label: '${c.goal.title} · ver',
+                    value: goalFraction(c.goal.metric, c.goal.progress, c.next.target),
+                    onTap: () => context.push('/washer/goals'),
+                  ),
+                null => _Stat(label: 'Metas · ver', value: '—', onTap: () => context.push('/washer/goals')),
+              },
             ),
           ],
         ),
@@ -231,9 +239,9 @@ class _Stat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text(label, style: Theme.of(context).textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 6),
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
+          Text(value, style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );

@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 // Read-only views of the Washer endpoints (/provider/*). Money in the wallet
 // comes in cents, as the API keeps it.
 
@@ -22,11 +24,9 @@ class WasherProfile {
 class Earnings {
   Earnings.fromJson(Json j)
       : totalEarned = (j['totalEarned'] as num?)?.toDouble() ?? 0,
-        totalPlatformFee = (j['totalPlatformFee'] as num?)?.toDouble() ?? 0,
         completedOrders = _int(j['completedOrders']);
 
   final double totalEarned;
-  final double totalPlatformFee;
   final int completedOrders;
 }
 
@@ -44,6 +44,7 @@ const walletEntryLabel = {
   'payout_fee': 'Taxa de saque',
   'payout_reversal': 'Saque devolvido',
   'adjustment': 'Ajuste',
+  'goal_bonus': 'Bônus de meta',
 };
 
 class WalletEntry {
@@ -125,4 +126,84 @@ class PayoutPreview {
   final int amountCents;
   final int feeCents;
   final int netCents;
+}
+
+// ---- Goals: targets set by the admin; each level reached pays a bonus.
+
+const goalPeriodLabel = {'weekly': 'Semanal', 'monthly': 'Mensal', 'lifetime': 'Única'};
+
+/// A goal amount: washes, or cents when the metric is `earnings`.
+String goalValue(String metric, int n, String Function(double) currency) =>
+    metric == 'earnings' ? currency(n / 100) : '$n ${n == 1 ? 'lavagem' : 'lavagens'}';
+
+class GoalLevel {
+  GoalLevel.fromJson(Json j)
+      : level = _int(j['level']),
+        target = _int(j['target']),
+        bonusCents = _int(j['bonusCents']),
+        achieved = j['achieved'] == true;
+
+  final int level;
+  final int target;
+  final int bonusCents;
+  final bool achieved;
+}
+
+class ProviderGoal {
+  ProviderGoal.fromJson(Json j)
+      : id = j['id'] as String,
+        title = j['title'] as String,
+        metric = j['metric'] as String,
+        period = j['period'] as String,
+        progress = _int(j['progress']),
+        periodEndsAt = j['periodEndsAt'] == null ? null : _date(j['periodEndsAt']),
+        levels = [for (final l in j['levels'] as List) GoalLevel.fromJson((l as Map).cast())];
+
+  final String id;
+  final String title;
+  final String metric;
+  final String period;
+  final int progress;
+  final DateTime? periodEndsAt;
+  final List<GoalLevel> levels;
+}
+
+class GoalAchievement {
+  GoalAchievement.fromJson(Json j)
+      : title = j['title'] as String,
+        level = _int(j['level']),
+        bonusCents = _int(j['bonusCents']),
+        achievedAt = _date(j['achievedAt']);
+
+  final String title;
+  final int level;
+  final int bonusCents;
+  final DateTime achievedAt;
+}
+
+class ProviderGoals {
+  ProviderGoals.fromJson(Json j)
+      : lastAchievement = j['lastAchievement'] == null ? null : GoalAchievement.fromJson((j['lastAchievement'] as Map).cast()),
+        goals = [for (final g in j['goals'] as List) ProviderGoal.fromJson((g as Map).cast())];
+
+  final GoalAchievement? lastAchievement;
+  final List<ProviderGoal> goals;
+}
+
+/// "23/50" for washes, "R\$ 1.200/2.000" (no cents, to fit a card) for earnings.
+String goalFraction(String metric, int progress, int target) {
+  String reais(int cents) => NumberFormat.decimalPattern('pt_BR').format(cents ~/ 100);
+  return metric == 'earnings' ? 'R\$ ${reais(progress)}/${reais(target)}' : '$progress/$target';
+}
+
+/// The goal closest to its next level (progress / target); ties: any of them.
+({ProviderGoal goal, GoalLevel next, double ratio})? closestGoal(List<ProviderGoal> goals) {
+  ({ProviderGoal goal, GoalLevel next, double ratio})? best;
+  for (final goal in goals) {
+    final next = goal.levels.where((l) => !l.achieved).firstOrNull;
+    if (next == null) continue;
+    final ratio = goal.progress / next.target;
+    if (best == null || ratio > best.ratio) best = (goal: goal, next: next, ratio: ratio);
+  }
+  return best;
 }

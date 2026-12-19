@@ -16,6 +16,7 @@ import '../../../../core/widgets/wh_state_views.dart';
 import '../../domain/washer_models.dart';
 import '../washer_providers.dart';
 import '../../../../core/features/feature_flags.dart';
+import 'package:go_router/go_router.dart';
 
 String _cents(int value) => Formatters.currency(value / 100);
 
@@ -37,6 +38,8 @@ class WalletPage extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
+                const _GoalsCard(),
+                const SizedBox(height: 16),
                 _PixKeyCard(wallet: value),
                 if (value.hasPixKey) ...[
                   const SizedBox(height: 16),
@@ -535,6 +538,49 @@ class _Statement extends StatelessWidget {
               ),
             ),
       ],
+    );
+  }
+}
+
+/// The goal closest to completion; opens the goals page.
+class _GoalsCard extends ConsumerWidget {
+  const _GoalsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final goals = ref.watch(goalsProvider).value;
+    final closest = goals == null ? null : closestGoal(goals.goals);
+    return WHCard(
+      onTap: () => context.push('/washer/goals'),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            backgroundColor: AppColors.signal,
+            foregroundColor: AppColors.ink,
+            child: Icon(Icons.emoji_events_outlined),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Meta mais próxima', style: theme.textTheme.bodySmall),
+                if (closest == null)
+                  Text('Ver metas e bônus', style: theme.textTheme.titleSmall)
+                else ...[
+                  Text('${closest.goal.title} · nível ${closest.next.level}', style: theme.textTheme.titleSmall),
+                  Text(
+                    '${goalFraction(closest.goal.metric, closest.goal.progress, closest.next.target)} · bônus de ${_cents(closest.next.bonusCents)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
     );
   }
 }
