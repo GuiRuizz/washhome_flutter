@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WashService {
 
- String get id; String get name; String get description; int get durationMin; double get basePrice; String get icon;
+ String get id; String get name; String get description; int get durationMin; double get basePrice; String get icon;/// Interior, glass or seats: not offered for motorcycles.
+ bool get carOnly;
 /// Create a copy of WashService
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $WashServiceCopyWith<WashService> get copyWith => _$WashServiceCopyWithImpl<Wash
 @override
 bool operator ==(Object other) {
   final _this = this as WashService;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WashService&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationMin, _this.durationMin) || other.durationMin == _this.durationMin)&&(identical(other.basePrice, _this.basePrice) || other.basePrice == _this.basePrice)&&(identical(other.icon, _this.icon) || other.icon == _this.icon));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WashService&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.durationMin, _this.durationMin) || other.durationMin == _this.durationMin)&&(identical(other.basePrice, _this.basePrice) || other.basePrice == _this.basePrice)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.carOnly, _this.carOnly) || other.carOnly == _this.carOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WashService;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationMin,_this.basePrice,_this.icon);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.durationMin,_this.basePrice,_this.icon,_this.carOnly);
 }
 
 @override
 String toString() {
   final _this = this as WashService;
-  return 'WashService(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationMin: ${_this.durationMin}, basePrice: ${_this.basePrice}, icon: ${_this.icon})';
+  return 'WashService(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, durationMin: ${_this.durationMin}, basePrice: ${_this.basePrice}, icon: ${_this.icon}, carOnly: ${_this.carOnly})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $WashServiceCopyWith<$Res>  {
   factory $WashServiceCopyWith(WashService value, $Res Function(WashService) _then) = _$WashServiceCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String description, int durationMin, double basePrice, String icon
+ String id, String name, String description, int durationMin, double basePrice, String icon, bool carOnly
 });
 
 
@@ -71,7 +72,7 @@ class _$WashServiceCopyWithImpl<$Res>
 
 /// Create a copy of WashService
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,Object? carOnly = null,}) {
   return _then(WashService(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -79,7 +80,8 @@ as String,description: null == description ? _self.description : description // 
 as String,durationMin: null == durationMin ? _self.durationMin : durationMin // ignore: cast_nullable_to_non_nullable
 as int,basePrice: null == basePrice ? _self.basePrice : basePrice // ignore: cast_nullable_to_non_nullable
 as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
-as String,
+as String,carOnly: null == carOnly ? _self.carOnly : carOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -164,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon,  bool carOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WashService() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon,_that.carOnly);case _:
   return orElse();
 
 }
@@ -185,10 +187,10 @@ return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.ba
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon,  bool carOnly)  $default,) {final _that = this;
 switch (_that) {
 case _WashService():
-return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon,_that.carOnly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +207,10 @@ return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.ba
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String description,  int durationMin,  double basePrice,  String icon,  bool carOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _WashService() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon);case _:
+return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.basePrice,_that.icon,_that.carOnly);case _:
   return null;
 
 }
@@ -220,7 +222,7 @@ return $default(_that.id,_that.name,_that.description,_that.durationMin,_that.ba
 @JsonSerializable()
 
 class _WashService implements WashService {
-  const _WashService({required this.id, required this.name, required this.description, required this.durationMin, required this.basePrice, this.icon = 'sparkle'});
+  const _WashService({required this.id, required this.name, required this.description, required this.durationMin, required this.basePrice, this.icon = 'sparkle', this.carOnly = false});
   factory _WashService.fromJson(Map<String, dynamic> json) => _$WashServiceFromJson(json);
 
 @override final  String id;
@@ -229,6 +231,8 @@ class _WashService implements WashService {
 @override final  int durationMin;
 @override final  double basePrice;
 @override@JsonKey() final  String icon;
+/// Interior, glass or seats: not offered for motorcycles.
+@override@JsonKey() final  bool carOnly;
 
 /// Create a copy of WashService
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WashService&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationMin, durationMin) || other.durationMin == durationMin)&&(identical(other.basePrice, basePrice) || other.basePrice == basePrice)&&(identical(other.icon, icon) || other.icon == icon));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WashService&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationMin, durationMin) || other.durationMin == durationMin)&&(identical(other.basePrice, basePrice) || other.basePrice == basePrice)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.carOnly, carOnly) || other.carOnly == carOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,durationMin,basePrice,icon);
+    return Object.hash(runtimeType,id,name,description,durationMin,basePrice,icon,carOnly);
 }
 
 @override
 String toString() {
-    return 'WashService(id: $id, name: $name, description: $description, durationMin: $durationMin, basePrice: $basePrice, icon: $icon)';
+    return 'WashService(id: $id, name: $name, description: $description, durationMin: $durationMin, basePrice: $basePrice, icon: $icon, carOnly: $carOnly)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$WashServiceCopyWith<$Res> implements $WashServiceCopyWith
   factory _$WashServiceCopyWith(_WashService value, $Res Function(_WashService) _then) = __$WashServiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String description, int durationMin, double basePrice, String icon
+ String id, String name, String description, int durationMin, double basePrice, String icon, bool carOnly
 });
 
 
@@ -282,7 +286,7 @@ class __$WashServiceCopyWithImpl<$Res>
 
 /// Create a copy of WashService
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? durationMin = null,Object? basePrice = null,Object? icon = null,Object? carOnly = null,}) {
   return _then(_WashService(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -290,7 +294,8 @@ as String,description: null == description ? _self.description : description // 
 as String,durationMin: null == durationMin ? _self.durationMin : durationMin // ignore: cast_nullable_to_non_nullable
 as int,basePrice: null == basePrice ? _self.basePrice : basePrice // ignore: cast_nullable_to_non_nullable
 as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
-as String,
+as String,carOnly: null == carOnly ? _self.carOnly : carOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -301,7 +306,7 @@ as String,
 /// @nodoc
 mixin _$AddOn {
 
-@JsonKey(readValue: _catalogId) String get id; String get name; double get price; String get icon;
+@JsonKey(readValue: _catalogId) String get id; String get name; double get price; String get icon; bool get carOnly;
 /// Create a copy of AddOn
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,20 +320,20 @@ $AddOnCopyWith<AddOn> get copyWith => _$AddOnCopyWithImpl<AddOn>(this as AddOn, 
 @override
 bool operator ==(Object other) {
   final _this = this as AddOn;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOn&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.icon, _this.icon) || other.icon == _this.icon));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOn&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.carOnly, _this.carOnly) || other.carOnly == _this.carOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AddOn;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.price,_this.icon);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.price,_this.icon,_this.carOnly);
 }
 
 @override
 String toString() {
   final _this = this as AddOn;
-  return 'AddOn(id: ${_this.id}, name: ${_this.name}, price: ${_this.price}, icon: ${_this.icon})';
+  return 'AddOn(id: ${_this.id}, name: ${_this.name}, price: ${_this.price}, icon: ${_this.icon}, carOnly: ${_this.carOnly})';
 }
 
 
@@ -339,7 +344,7 @@ abstract mixin class $AddOnCopyWith<$Res>  {
   factory $AddOnCopyWith(AddOn value, $Res Function(AddOn) _then) = _$AddOnCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(readValue: _catalogId) String id, String name, double price, String icon
+@JsonKey(readValue: _catalogId) String id, String name, double price, String icon, bool carOnly
 });
 
 
@@ -356,13 +361,14 @@ class _$AddOnCopyWithImpl<$Res>
 
 /// Create a copy of AddOn
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,Object? carOnly = null,}) {
   return _then(AddOn(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
-as String,
+as String,carOnly: null == carOnly ? _self.carOnly : carOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -447,10 +453,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon,  bool carOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AddOn() when $default != null:
-return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+return $default(_that.id,_that.name,_that.price,_that.icon,_that.carOnly);case _:
   return orElse();
 
 }
@@ -468,10 +474,10 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon,  bool carOnly)  $default,) {final _that = this;
 switch (_that) {
 case _AddOn():
-return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+return $default(_that.id,_that.name,_that.price,_that.icon,_that.carOnly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -488,10 +494,10 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _catalogId)  String id,  String name,  double price,  String icon,  bool carOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _AddOn() when $default != null:
-return $default(_that.id,_that.name,_that.price,_that.icon);case _:
+return $default(_that.id,_that.name,_that.price,_that.icon,_that.carOnly);case _:
   return null;
 
 }
@@ -503,13 +509,14 @@ return $default(_that.id,_that.name,_that.price,_that.icon);case _:
 @JsonSerializable()
 
 class _AddOn implements AddOn {
-  const _AddOn({@JsonKey(readValue: _catalogId) required this.id, required this.name, required this.price, this.icon = 'plus'});
+  const _AddOn({@JsonKey(readValue: _catalogId) required this.id, required this.name, required this.price, this.icon = 'plus', this.carOnly = false});
   factory _AddOn.fromJson(Map<String, dynamic> json) => _$AddOnFromJson(json);
 
 @override@JsonKey(readValue: _catalogId) final  String id;
 @override final  String name;
 @override final  double price;
 @override@JsonKey() final  String icon;
+@override@JsonKey() final  bool carOnly;
 
 /// Create a copy of AddOn
 /// with the given fields replaced by the non-null parameter values.
@@ -524,18 +531,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOn&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.icon, icon) || other.icon == icon));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOn&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.carOnly, carOnly) || other.carOnly == carOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,price,icon);
+    return Object.hash(runtimeType,id,name,price,icon,carOnly);
 }
 
 @override
 String toString() {
-    return 'AddOn(id: $id, name: $name, price: $price, icon: $icon)';
+    return 'AddOn(id: $id, name: $name, price: $price, icon: $icon, carOnly: $carOnly)';
 }
 
 
@@ -546,7 +553,7 @@ abstract mixin class _$AddOnCopyWith<$Res> implements $AddOnCopyWith<$Res> {
   factory _$AddOnCopyWith(_AddOn value, $Res Function(_AddOn) _then) = __$AddOnCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(readValue: _catalogId) String id, String name, double price, String icon
+@JsonKey(readValue: _catalogId) String id, String name, double price, String icon, bool carOnly
 });
 
 
@@ -563,13 +570,14 @@ class __$AddOnCopyWithImpl<$Res>
 
 /// Create a copy of AddOn
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? price = null,Object? icon = null,Object? carOnly = null,}) {
   return _then(_AddOn(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
-as String,
+as String,carOnly: null == carOnly ? _self.carOnly : carOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

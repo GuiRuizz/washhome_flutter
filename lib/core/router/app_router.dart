@@ -36,6 +36,7 @@ import '../../features/store/presentation/pages/store_page.dart';
 import '../../features/washer/presentation/pages/goals_page.dart';
 import '../../features/washer/presentation/pages/wallet_page.dart';
 import '../../features/washer/presentation/pages/washer_home_page.dart';
+import '../../features/tutorial/tutorial.dart';
 import '../../features/washer/presentation/pages/washer_job_page.dart';
 import '../features/feature_flags.dart';
 import '../widgets/placeholder_page.dart';
@@ -180,6 +181,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/washer/wallet', builder: (context, state) => const WalletPage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/washer/tutorials', builder: (context, state) => const TutorialsPage())],
           ),
         ],
       ),

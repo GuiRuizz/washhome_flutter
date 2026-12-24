@@ -7,6 +7,7 @@ import '../../../../core/domain/entities/user.dart';
 import '../../../../core/features/feature_flags.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../tutorial/tutorial.dart';
 
 /// One bottom tab: the shell branch it opens (see app_router).
 typedef ShellTab = ({int branch, IconData icon, String label});
@@ -23,12 +24,14 @@ class MainShell extends ConsumerWidget {
       _profile = 2,
       _store = 3,
       _washer = 4,
-      _wallet = 5;
+      _wallet = 5,
+      _tutorials = 6;
 
   static List<ShellTab> tabsFor({required bool washer, bool store = true}) => (washer
       ? [
           (branch: _washer, icon: PhosphorIcons.wrench, label: 'Serviços'),
           (branch: _wallet, icon: PhosphorIcons.wallet, label: 'Carteira'),
+          (branch: _tutorials, icon: PhosphorIcons.graduationCap, label: 'Tutoriais'),
           (branch: _store, icon: PhosphorIcons.shoppingBag, label: 'Loja'),
           (branch: _profile, icon: PhosphorIcons.user, label: 'Perfil'),
         ]
@@ -62,7 +65,7 @@ class MainShell extends ConsumerWidget {
         if (!didPop) navigationShell.goBranch(first);
       },
       child: Scaffold(
-        body: navigationShell,
+        body: TutorialGate(child: navigationShell),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
