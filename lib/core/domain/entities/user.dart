@@ -13,6 +13,8 @@ abstract class User with _$User {
     String? photoUrl,
     /// customer, provider (Washer), admin or sponsor.
     @Default('customer') String role,
+    /// Closed the tips shown after login.
+    @Default(false) bool tutorialDone,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);

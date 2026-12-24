@@ -10,6 +10,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../tutorial/tutorial.dart';
 import '../notifications_controller.dart';
 import '../theme_controller.dart';
 
@@ -178,6 +179,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
+                  if (user != null && user.role == 'customer') ...[
+                    _tile(
+                      icon: PhosphorIcons.graduationCap,
+                      title: 'Ver tutorial',
+                      onTap: () async {
+                        final list = await ref.read(tutorialsProvider(user.role).future);
+                        if (context.mounted) await showTutorials(context, visibleTutorials(ref, list));
+                      },
+                    ),
+                    _divider(context),
+                  ],
                   _tile(
                     icon: PhosphorIcons.question,
                     title: 'Ajuda e suporte',

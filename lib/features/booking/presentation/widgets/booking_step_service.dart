@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/enums.dart';
+import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/features/feature_flags.dart';
 import '../../../../core/providers.dart';
@@ -61,7 +62,7 @@ class BookingStepService extends ConsumerWidget {
         switch (catalog) {
           AsyncData(:final value) => Column(
               children: [
-                for (final service in value.services)
+                for (final service in value.services.where((s) => fitsVehicle(s.carOnly, vehicle?.type)))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: WHCard(
@@ -132,7 +133,7 @@ class BookingStepService extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Text('Adicionais (opcional)', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
-                for (final addOn in value.addOns)
+                for (final addOn in value.addOns.where((a) => fitsVehicle(a.carOnly, vehicle?.type)))
                   CheckboxListTile(
                     value: line.car.addOnIds.contains(addOn.id),
                     onChanged: (_) => ref

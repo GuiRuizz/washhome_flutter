@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/domain/entities/enums.dart';
+import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/features/feature_flags.dart';
 import '../../../../core/providers.dart';
@@ -57,7 +58,7 @@ class ServicesPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 const WHSectionHeader(title: 'Escolha seu serviço'),
                 const SizedBox(height: 8),
-                for (final service in value.services)
+                for (final service in value.services.where((s) => fitsVehicle(s.carOnly, primary?.type)))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: WHServiceCard(

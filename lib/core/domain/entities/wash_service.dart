@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'enums.dart';
 
 part 'wash_service.freezed.dart';
 part 'wash_service.g.dart';
@@ -12,6 +13,8 @@ abstract class WashService with _$WashService {
     required int durationMin,
     required double basePrice,
     @Default('sparkle') String icon,
+    /// Interior, glass or seats: not offered for motorcycles.
+    @Default(false) bool carOnly,
   }) = _WashService;
 
   factory WashService.fromJson(Map<String, dynamic> json) => _$WashServiceFromJson(json);
@@ -25,9 +28,13 @@ abstract class AddOn with _$AddOn {
     required String name,
     required double price,
     @Default('plus') String icon,
+    @Default(false) bool carOnly,
   }) = _AddOn;
 
   factory AddOn.fromJson(Map<String, dynamic> json) => _$AddOnFromJson(json);
 }
+
+/// Services and add-ons flagged carOnly are hidden for motorcycles (the API refuses them too).
+bool fitsVehicle(bool carOnly, VehicleType? type) => type != VehicleType.moto || !carOnly;
 
 Object? _catalogId(Map<dynamic, dynamic> json, String key) => json['addOnId'] ?? json[key];
