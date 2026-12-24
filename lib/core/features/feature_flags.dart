@@ -15,7 +15,8 @@ enum Feature {
   service3d('service_3d'),
   googleLogin('google_login'),
   passwordReset('password_reset'),
-  walletPayouts('wallet_payouts');
+  walletPayouts('wallet_payouts'),
+  detail('detail');
 
   const Feature(this.key);
   final String key;
@@ -48,6 +49,7 @@ final featureOnProvider = Provider.family<bool, Feature>(
 String? featureRedirect(String location, bool Function(Feature) on, String home) {
   if (location.startsWith('/store') && !on(Feature.store)) return home;
   if (location == '/booking' && !on(Feature.booking)) return home;
+  if (location == '/washer/shop' && !on(Feature.detail)) return home;
   if (location.startsWith('/tracking/') && !on(Feature.tracking)) {
     return '/orders/${location.substring('/tracking/'.length)}';
   }

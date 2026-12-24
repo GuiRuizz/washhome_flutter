@@ -107,8 +107,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     Washer? washer,
     bool washerLoading,
   ) {
-    final progress = (order.status.progressIndex + 1) /
-        (order.status.isFinished && order.status != OrderStatus.completed ? 1 : OrderStatus.progression.length);
+    final progress = order.status.isFinished && order.status != OrderStatus.completed ? 1.0 : order.progress;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -178,7 +177,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 20),
-                  OrderStatusTimeline(status: order.status),
+                  OrderStatusTimeline(status: order.status, kind: order.kind),
                 ],
               ),
             ),

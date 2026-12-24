@@ -194,7 +194,9 @@ class ApiClient {
       final error = map['error'];
       if (error is Map) {
         final message = error['message'] as String?;
-        if (message != null && message.isNotEmpty) return AppException(message);
+        if (message != null && message.isNotEmpty) {
+          return response?.statusCode == 404 ? NotFoundException(message) : AppException(message);
+        }
       }
       final message = map['message'] as String?;
       if (message != null && message.isNotEmpty) return AppException(message);

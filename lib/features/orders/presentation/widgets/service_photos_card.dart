@@ -19,6 +19,8 @@ const _beforeStatuses = {
   OrderStatus.accepted,
   OrderStatus.onTheWay,
   OrderStatus.arrived,
+  OrderStatus.quoteRequested,
+  OrderStatus.quoted,
 };
 
 /// Headers for protected photo URLs; re-read while no photo is on screen, so a
@@ -38,9 +40,11 @@ class ServicePhotosCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stage = washer ? 'after' : 'before';
+    // A detail shop sends "before" photos when it picks the car up.
+    final shopPickup = order.isDetail && (order.status == OrderStatus.pickingUp || order.status == OrderStatus.atShop);
+    final stage = washer && !shopPickup ? 'after' : 'before';
     final open = washer
-        ? order.status == OrderStatus.washing || order.status == OrderStatus.completed
+        ? shopPickup || order.status == order.finalStage || order.status == OrderStatus.completed
         : _beforeStatuses.contains(order.status);
     if (order.photos.isEmpty && !open) return const SizedBox.shrink();
     final theme = Theme.of(context);

@@ -6,6 +6,7 @@ import '../../../../core/domain/entities/order.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/features/feature_flags.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
@@ -90,6 +91,19 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
               WHErrorState(message: '$error', onRetry: () => ref.invalidate(washerProfileProvider)),
             const SizedBox(height: 16),
             _Stats(hasPix: hasPix),
+            if (ref.watch(featureOnProvider(Feature.detail))) ...[
+              const SizedBox(height: 12),
+              WHCard(
+                onTap: () => context.push('/washer/shop'),
+                child: const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.storefront_outlined, color: AppColors.primary),
+                  title: Text('Minha loja de detail'),
+                  subtitle: Text('Receba pedidos de detail com orçamento'),
+                  trailing: Icon(Icons.chevron_right),
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             const WHSectionHeader(title: 'Em andamento'),
             const SizedBox(height: 12),

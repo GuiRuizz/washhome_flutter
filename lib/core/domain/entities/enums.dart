@@ -39,7 +39,18 @@ enum OrderStatus {
   @JsonValue('cancelled')
   cancelled('cancelled', 'Cancelado'),
   @JsonValue('expired')
-  expired('expired', 'Expirado');
+  expired('expired', 'Expirado'),
+  // Detail orders: quoted by a shop, picked up and brought back.
+  @JsonValue('quoteRequested')
+  quoteRequested('quoteRequested', 'Aguardando orçamento'),
+  @JsonValue('quoted')
+  quoted('quoted', 'Orçamento enviado'),
+  @JsonValue('pickingUp')
+  pickingUp('pickingUp', 'Buscando o carro'),
+  @JsonValue('atShop')
+  atShop('atShop', 'Na loja'),
+  @JsonValue('delivering')
+  delivering('delivering', 'Devolvendo o carro');
 
   const OrderStatus(this.value, this.label);
 
@@ -55,30 +66,32 @@ enum OrderStatus {
     completed,
   ];
 
-  bool get isActive =>
-      this == requested ||
-      this == accepted ||
-      this == onTheWay ||
-      this == arrived ||
-      this == washing;
+  static const detailProgression = [
+    quoteRequested,
+    quoted,
+    accepted,
+    pickingUp,
+    atShop,
+    delivering,
+    completed,
+  ];
+
+  /// The steps of an order of [kind] (`detail` or a wash).
+  static List<OrderStatus> progressionFor(String kind) => kind == 'detail' ? detailProgression : progression;
+
+  bool get isActive => !isFinished;
 
   bool get isFinished => this == completed || this == cancelled || this == expired;
 
-  OrderStatus? get next {
-    final index = progression.indexOf(this);
-    if (index < 0 || index == progression.length - 1) return null;
-    return progression[index + 1];
-  }
-
-  int get progressIndex {
-    final index = progression.indexOf(this);
+  int progressIndexIn(String kind) {
+    final index = progressionFor(kind).indexOf(this);
     return index < 0 ? 0 : index;
   }
 
   Color get color => switch (this) {
         completed => AppColors.success,
         cancelled || expired => AppColors.error,
-        requested => AppColors.warning,
+        requested || quoteRequested || quoted => AppColors.warning,
         _ => AppColors.primary,
       };
 }

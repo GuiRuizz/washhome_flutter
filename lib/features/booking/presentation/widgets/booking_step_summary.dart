@@ -88,7 +88,10 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
                 _SummaryRow(
                   icon: PhosphorIcons.car,
                   label: line.vehicle?.displayName ?? 'Veículo',
-                  value: [line.service?.name ?? '-', ...line.addOns.map((a) => a.name)].join(' + '),
+                  value: [
+                    booking.detail ? 'Detail' : line.service?.name ?? '-',
+                    ...line.addOns.map((a) => a.name),
+                  ].join(' + '),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -107,9 +110,48 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
                 label: 'Endereço',
                 value: address?.shortAddress ?? '-',
               ),
+              if (booking.shop != null) ...[
+                const SizedBox(height: 12),
+                _SummaryRow(icon: PhosphorIcons.storefront, label: 'Loja', value: booking.shop!.brandName),
+              ],
             ],
           ),
         ),
+        if (booking.detail && booking.shop != null) ...[
+          const SizedBox(height: 20),
+          Text('O que você quer que seja feito', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final name in booking.shop!.services)
+                FilterChip(
+                  label: Text(name),
+                  selected: booking.picked.contains(name),
+                  onSelected: (_) => ref.read(bookingControllerProvider.notifier).togglePicked(name),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('Escolha pelo menos um. O preço vem no orçamento da loja.', style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 16),
+          TextFormField(
+            initialValue: booking.notes,
+            maxLines: 3,
+            maxLength: 500,
+            onChanged: ref.read(bookingControllerProvider.notifier).setNotes,
+            decoration: const InputDecoration(
+              labelText: 'Observações para a loja (opcional)',
+              hintText: 'Ex.: risco na porta traseira',
+            ),
+          ),
+          Text(
+            'A loja manda o orçamento em até 10 minutos, com o cupom já descontado. '
+            'Ele vale por 30 minutos: você aprova pagando.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         if (ref.watch(featureOnProvider(Feature.coupons))) ...[
           const SizedBox(height: 20),
           Text('Cupom de desconto', style: Theme.of(context).textTheme.titleMedium),

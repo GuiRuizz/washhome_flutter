@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/order.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
@@ -16,15 +17,19 @@ import '../../domain/entities/booking_state.dart';
 import '../widgets/booking_step_address.dart';
 import '../widgets/booking_step_datetime.dart';
 import '../widgets/booking_step_service.dart';
+import '../widgets/booking_step_shop.dart';
 import '../widgets/booking_step_summary.dart';
 import '../widgets/booking_step_vehicle.dart';
 import '../../../../core/features/feature_flags.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
-  const BookingPage({super.key, this.repeatOrder});
+  const BookingPage({super.key, this.repeatOrder, this.detail = false});
 
   /// Pedido anterior usado pelo fluxo "Repetir pedido".
   final Order? repeatOrder;
+
+  /// Starts with "Detail com orçamento" picked.
+  final bool detail;
 
   @override
   ConsumerState<BookingPage> createState() => _BookingPageState();
@@ -40,16 +45,19 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       if (repeatOrder != null) {
         ref.read(bookingControllerProvider.notifier).prefillFromOrder(repeatOrder);
       } else {
-        ref.read(bookingControllerProvider.notifier).reset();
+        ref
+            .read(bookingControllerProvider.notifier)
+            .reset(detail: widget.detail && ref.read(featureOnProvider(Feature.detail)));
       }
     });
   }
 
-  Widget _stepFor(int step) => switch (step) {
+  Widget _stepFor(BookingState booking) => switch (booking.step) {
         0 => const BookingStepVehicle(),
         1 => const BookingStepService(),
         2 => const BookingStepAddress(),
         3 => const BookingStepDateTime(),
+        4 when booking.detail => const BookingStepShop(),
         _ => const BookingStepSummary(),
       };
 
@@ -80,14 +88,18 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   }
 
   Future<void> _confirm() async {
+    final detail = ref.read(bookingControllerProvider).detail;
     try {
       final order = await ref.read(bookingControllerProvider.notifier).confirm();
       if (!mounted) return;
       ref.read(bookingControllerProvider.notifier).reset();
-      context.go('/booking/success/${order.id}');
+      context.go(detail ? '/orders/${order.id}' : '/booking/success/${order.id}');
     } catch (error) {
       if (!mounted) return;
-      _showMessage('Não foi possível confirmar o pedido. Tente novamente.');
+      // Detail errors say what to change (shop busy, outside its hours...).
+      _showMessage(detail && error is AppException
+          ? error.message
+          : 'Não foi possível confirmar o pedido. Tente novamente.');
     }
   }
 
@@ -100,7 +112,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   Widget build(BuildContext context) {
     final booking = ref.watch(bookingControllerProvider);
     final controller = ref.read(bookingControllerProvider.notifier);
-    final isLast = booking.step == BookingController.stepCount - 1;
+    final isLast = booking.step == controller.stepCount - 1;
 
     return Scaffold(
       appBar: WHAppBar(
@@ -120,7 +132,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: WHStepper(
                 current: booking.step,
-                total: BookingController.stepCount,
+                total: controller.stepCount,
                 labels: controller.stepLabels,
               ),
             ),
@@ -132,7 +144,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                child: _stepFor(booking.step),
+                child: _stepFor(booking),
               ),
             ),
             DecoratedBox(
@@ -160,7 +172,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                     ],
                     Expanded(
                       child: WHButton(
-                        label: isLast ? 'Confirmar pedido' : 'Continuar',
+                        label: !isLast
+                            ? 'Continuar'
+                            : booking.detail
+                                ? 'Pedir orçamento'
+                                : 'Confirmar pedido',
                         icon: isLast
                             ? Icon(PhosphorIcons.check, color: AppColors.white)
                             : Icon(PhosphorIcons.arrowRight, color: AppColors.white),

@@ -587,7 +587,13 @@ mixin _$Order {
  DateTime? get respondBy; String? get cancellationReason;/// Customer only, while washing: the code the Washer needs to finish.
  String? get completionCode;/// Before (customer) and after (Washer) evidence photos.
  List<ServicePhoto> get photos;/// Washer only, while washing. 0 = code locked, support review only.
- int? get completionAttemptsLeft; CompletionDispute? get completionDispute;
+ int? get completionAttemptsLeft; CompletionDispute? get completionDispute;/// What the customer asked for (detail: the work they want).
+ String? get notes;/// Detail: the shop's options the customer picked.
+ List<String> get detailServices;/// Washer only: the customer's coupon lowers their share.
+ bool get hasCoupon;/// Detail orders: the shop and its quote (valid until respondBy while quoted).
+ DetailShopCard? get shop; String? get quoteNotes;/// Days until the car is back.
+ int? get quoteDays;/// The customer asked for the car back before the work was done.
+ DateTime? get returnRequestedAt;
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -601,20 +607,20 @@ $OrderCopyWith<Order> get copyWith => _$OrderCopyWithImpl<Order>(this as Order, 
 @override
 bool operator ==(Object other) {
   final _this = this as Order;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.vehicle, _this.vehicle) || other.vehicle == _this.vehicle)&&(identical(other.service, _this.service) || other.service == _this.service)&&const DeepCollectionEquality().equals(other.addOns, _this.addOns)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.scheduledAt, _this.scheduledAt) || other.scheduledAt == _this.scheduledAt)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.earnings, _this.earnings) || other.earnings == _this.earnings)&&(identical(other.paymentMethod, _this.paymentMethod) || other.paymentMethod == _this.paymentMethod)&&(identical(other.paymentStatus, _this.paymentStatus) || other.paymentStatus == _this.paymentStatus)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.washer, _this.washer) || other.washer == _this.washer)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.couponCode, _this.couponCode) || other.couponCode == _this.couponCode)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.respondBy, _this.respondBy) || other.respondBy == _this.respondBy)&&(identical(other.cancellationReason, _this.cancellationReason) || other.cancellationReason == _this.cancellationReason)&&(identical(other.completionCode, _this.completionCode) || other.completionCode == _this.completionCode)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.completionAttemptsLeft, _this.completionAttemptsLeft) || other.completionAttemptsLeft == _this.completionAttemptsLeft)&&(identical(other.completionDispute, _this.completionDispute) || other.completionDispute == _this.completionDispute));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.vehicle, _this.vehicle) || other.vehicle == _this.vehicle)&&(identical(other.service, _this.service) || other.service == _this.service)&&const DeepCollectionEquality().equals(other.addOns, _this.addOns)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.scheduledAt, _this.scheduledAt) || other.scheduledAt == _this.scheduledAt)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.earnings, _this.earnings) || other.earnings == _this.earnings)&&(identical(other.paymentMethod, _this.paymentMethod) || other.paymentMethod == _this.paymentMethod)&&(identical(other.paymentStatus, _this.paymentStatus) || other.paymentStatus == _this.paymentStatus)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.washer, _this.washer) || other.washer == _this.washer)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.couponCode, _this.couponCode) || other.couponCode == _this.couponCode)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.respondBy, _this.respondBy) || other.respondBy == _this.respondBy)&&(identical(other.cancellationReason, _this.cancellationReason) || other.cancellationReason == _this.cancellationReason)&&(identical(other.completionCode, _this.completionCode) || other.completionCode == _this.completionCode)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.completionAttemptsLeft, _this.completionAttemptsLeft) || other.completionAttemptsLeft == _this.completionAttemptsLeft)&&(identical(other.completionDispute, _this.completionDispute) || other.completionDispute == _this.completionDispute)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.detailServices, _this.detailServices)&&(identical(other.hasCoupon, _this.hasCoupon) || other.hasCoupon == _this.hasCoupon)&&(identical(other.shop, _this.shop) || other.shop == _this.shop)&&(identical(other.quoteNotes, _this.quoteNotes) || other.quoteNotes == _this.quoteNotes)&&(identical(other.quoteDays, _this.quoteDays) || other.quoteDays == _this.quoteDays)&&(identical(other.returnRequestedAt, _this.returnRequestedAt) || other.returnRequestedAt == _this.returnRequestedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Order;
-  return Object.hashAll([runtimeType,_this.id,_this.vehicle,_this.service,const DeepCollectionEquality().hash(_this.addOns),_this.address,_this.scheduledAt,_this.price,_this.discount,_this.total,_this.earnings,_this.paymentMethod,_this.paymentStatus,_this.status,_this.washer,_this.createdAt,_this.couponCode,const DeepCollectionEquality().hash(_this.items),_this.kind,_this.respondBy,_this.cancellationReason,_this.completionCode,const DeepCollectionEquality().hash(_this.photos),_this.completionAttemptsLeft,_this.completionDispute]);
+  return Object.hashAll([runtimeType,_this.id,_this.vehicle,_this.service,const DeepCollectionEquality().hash(_this.addOns),_this.address,_this.scheduledAt,_this.price,_this.discount,_this.total,_this.earnings,_this.paymentMethod,_this.paymentStatus,_this.status,_this.washer,_this.createdAt,_this.couponCode,const DeepCollectionEquality().hash(_this.items),_this.kind,_this.respondBy,_this.cancellationReason,_this.completionCode,const DeepCollectionEquality().hash(_this.photos),_this.completionAttemptsLeft,_this.completionDispute,_this.notes,const DeepCollectionEquality().hash(_this.detailServices),_this.hasCoupon,_this.shop,_this.quoteNotes,_this.quoteDays,_this.returnRequestedAt]);
 }
 
 @override
 String toString() {
   final _this = this as Order;
-  return 'Order(id: ${_this.id}, vehicle: ${_this.vehicle}, service: ${_this.service}, addOns: ${_this.addOns}, address: ${_this.address}, scheduledAt: ${_this.scheduledAt}, price: ${_this.price}, discount: ${_this.discount}, total: ${_this.total}, earnings: ${_this.earnings}, paymentMethod: ${_this.paymentMethod}, paymentStatus: ${_this.paymentStatus}, status: ${_this.status}, washer: ${_this.washer}, createdAt: ${_this.createdAt}, couponCode: ${_this.couponCode}, items: ${_this.items}, kind: ${_this.kind}, respondBy: ${_this.respondBy}, cancellationReason: ${_this.cancellationReason}, completionCode: ${_this.completionCode}, photos: ${_this.photos}, completionAttemptsLeft: ${_this.completionAttemptsLeft}, completionDispute: ${_this.completionDispute})';
+  return 'Order(id: ${_this.id}, vehicle: ${_this.vehicle}, service: ${_this.service}, addOns: ${_this.addOns}, address: ${_this.address}, scheduledAt: ${_this.scheduledAt}, price: ${_this.price}, discount: ${_this.discount}, total: ${_this.total}, earnings: ${_this.earnings}, paymentMethod: ${_this.paymentMethod}, paymentStatus: ${_this.paymentStatus}, status: ${_this.status}, washer: ${_this.washer}, createdAt: ${_this.createdAt}, couponCode: ${_this.couponCode}, items: ${_this.items}, kind: ${_this.kind}, respondBy: ${_this.respondBy}, cancellationReason: ${_this.cancellationReason}, completionCode: ${_this.completionCode}, photos: ${_this.photos}, completionAttemptsLeft: ${_this.completionAttemptsLeft}, completionDispute: ${_this.completionDispute}, notes: ${_this.notes}, detailServices: ${_this.detailServices}, hasCoupon: ${_this.hasCoupon}, shop: ${_this.shop}, quoteNotes: ${_this.quoteNotes}, quoteDays: ${_this.quoteDays}, returnRequestedAt: ${_this.returnRequestedAt})';
 }
 
 
@@ -625,11 +631,11 @@ abstract mixin class $OrderCopyWith<$Res>  {
   factory $OrderCopyWith(Order value, $Res Function(Order) _then) = _$OrderCopyWithImpl;
 @useResult
 $Res call({
- String id, Vehicle vehicle, WashService service, List<AddOn> addOns, Address address, DateTime scheduledAt, double price, double discount, double total, double earnings, PaymentMethod paymentMethod, String paymentStatus, OrderStatus status, Washer? washer, DateTime createdAt, String? couponCode, List<OrderItem> items, String kind, DateTime? respondBy, String? cancellationReason, String? completionCode, List<ServicePhoto> photos, int? completionAttemptsLeft, CompletionDispute? completionDispute
+ String id, Vehicle vehicle, WashService service, List<AddOn> addOns, Address address, DateTime scheduledAt, double price, double discount, double total, double earnings, PaymentMethod paymentMethod, String paymentStatus, OrderStatus status, Washer? washer, DateTime createdAt, String? couponCode, List<OrderItem> items, String kind, DateTime? respondBy, String? cancellationReason, String? completionCode, List<ServicePhoto> photos, int? completionAttemptsLeft, CompletionDispute? completionDispute, String? notes, List<String> detailServices, bool hasCoupon, DetailShopCard? shop, String? quoteNotes, int? quoteDays, DateTime? returnRequestedAt
 });
 
 
-$VehicleCopyWith<$Res> get vehicle;$WashServiceCopyWith<$Res> get service;$AddressCopyWith<$Res> get address;$WasherCopyWith<$Res>? get washer;$CompletionDisputeCopyWith<$Res>? get completionDispute;
+$VehicleCopyWith<$Res> get vehicle;$WashServiceCopyWith<$Res> get service;$AddressCopyWith<$Res> get address;$WasherCopyWith<$Res>? get washer;$CompletionDisputeCopyWith<$Res>? get completionDispute;$DetailShopCardCopyWith<$Res>? get shop;
 
 }
 /// @nodoc
@@ -642,7 +648,7 @@ class _$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? vehicle = null,Object? service = null,Object? addOns = null,Object? address = null,Object? scheduledAt = null,Object? price = null,Object? discount = null,Object? total = null,Object? earnings = null,Object? paymentMethod = null,Object? paymentStatus = null,Object? status = null,Object? washer = freezed,Object? createdAt = null,Object? couponCode = freezed,Object? items = null,Object? kind = null,Object? respondBy = freezed,Object? cancellationReason = freezed,Object? completionCode = freezed,Object? photos = null,Object? completionAttemptsLeft = freezed,Object? completionDispute = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? vehicle = null,Object? service = null,Object? addOns = null,Object? address = null,Object? scheduledAt = null,Object? price = null,Object? discount = null,Object? total = null,Object? earnings = null,Object? paymentMethod = null,Object? paymentStatus = null,Object? status = null,Object? washer = freezed,Object? createdAt = null,Object? couponCode = freezed,Object? items = null,Object? kind = null,Object? respondBy = freezed,Object? cancellationReason = freezed,Object? completionCode = freezed,Object? photos = null,Object? completionAttemptsLeft = freezed,Object? completionDispute = freezed,Object? notes = freezed,Object? detailServices = null,Object? hasCoupon = null,Object? shop = freezed,Object? quoteNotes = freezed,Object? quoteDays = freezed,Object? returnRequestedAt = freezed,}) {
   return _then(Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,vehicle: null == vehicle ? _self.vehicle : vehicle // ignore: cast_nullable_to_non_nullable
@@ -668,7 +674,14 @@ as String?,completionCode: freezed == completionCode ? _self.completionCode : co
 as String?,photos: null == photos ? _self.photos : photos // ignore: cast_nullable_to_non_nullable
 as List<ServicePhoto>,completionAttemptsLeft: freezed == completionAttemptsLeft ? _self.completionAttemptsLeft : completionAttemptsLeft // ignore: cast_nullable_to_non_nullable
 as int?,completionDispute: freezed == completionDispute ? _self.completionDispute : completionDispute // ignore: cast_nullable_to_non_nullable
-as CompletionDispute?,
+as CompletionDispute?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,detailServices: null == detailServices ? _self.detailServices : detailServices // ignore: cast_nullable_to_non_nullable
+as List<String>,hasCoupon: null == hasCoupon ? _self.hasCoupon : hasCoupon // ignore: cast_nullable_to_non_nullable
+as bool,shop: freezed == shop ? _self.shop : shop // ignore: cast_nullable_to_non_nullable
+as DetailShopCard?,quoteNotes: freezed == quoteNotes ? _self.quoteNotes : quoteNotes // ignore: cast_nullable_to_non_nullable
+as String?,quoteDays: freezed == quoteDays ? _self.quoteDays : quoteDays // ignore: cast_nullable_to_non_nullable
+as int?,returnRequestedAt: freezed == returnRequestedAt ? _self.returnRequestedAt : returnRequestedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of Order
@@ -721,6 +734,18 @@ $CompletionDisputeCopyWith<$Res>? get completionDispute {
 
   return $CompletionDisputeCopyWith<$Res>(_self.completionDispute!, (value) {
     return _then(_self.copyWith(completionDispute: value));
+  });
+}/// Create a copy of Order
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DetailShopCardCopyWith<$Res>? get shop {
+    if (_self.shop == null) {
+    return null;
+  }
+
+  return $DetailShopCardCopyWith<$Res>(_self.shop!, (value) {
+    return _then(_self.copyWith(shop: value));
   });
 }
 }
@@ -804,10 +829,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute,  String? notes,  List<String> detailServices,  bool hasCoupon,  DetailShopCard? shop,  String? quoteNotes,  int? quoteDays,  DateTime? returnRequestedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute);case _:
+return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute,_that.notes,_that.detailServices,_that.hasCoupon,_that.shop,_that.quoteNotes,_that.quoteDays,_that.returnRequestedAt);case _:
   return orElse();
 
 }
@@ -825,10 +850,10 @@ return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute,  String? notes,  List<String> detailServices,  bool hasCoupon,  DetailShopCard? shop,  String? quoteNotes,  int? quoteDays,  DateTime? returnRequestedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Order():
-return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute);case _:
+return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute,_that.notes,_that.detailServices,_that.hasCoupon,_that.shop,_that.quoteNotes,_that.quoteDays,_that.returnRequestedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -845,10 +870,10 @@ return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  Vehicle vehicle,  WashService service,  List<AddOn> addOns,  Address address,  DateTime scheduledAt,  double price,  double discount,  double total,  double earnings,  PaymentMethod paymentMethod,  String paymentStatus,  OrderStatus status,  Washer? washer,  DateTime createdAt,  String? couponCode,  List<OrderItem> items,  String kind,  DateTime? respondBy,  String? cancellationReason,  String? completionCode,  List<ServicePhoto> photos,  int? completionAttemptsLeft,  CompletionDispute? completionDispute,  String? notes,  List<String> detailServices,  bool hasCoupon,  DetailShopCard? shop,  String? quoteNotes,  int? quoteDays,  DateTime? returnRequestedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute);case _:
+return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,_that.scheduledAt,_that.price,_that.discount,_that.total,_that.earnings,_that.paymentMethod,_that.paymentStatus,_that.status,_that.washer,_that.createdAt,_that.couponCode,_that.items,_that.kind,_that.respondBy,_that.cancellationReason,_that.completionCode,_that.photos,_that.completionAttemptsLeft,_that.completionDispute,_that.notes,_that.detailServices,_that.hasCoupon,_that.shop,_that.quoteNotes,_that.quoteDays,_that.returnRequestedAt);case _:
   return null;
 
 }
@@ -860,7 +885,7 @@ return $default(_that.id,_that.vehicle,_that.service,_that.addOns,_that.address,
 @JsonSerializable()
 
 class _Order implements Order {
-  const _Order({required this.id, required this.vehicle, required this.service,  List<AddOn> addOns = const <AddOn>[], required this.address, required this.scheduledAt, required this.price, this.discount = 0.0, required this.total, this.earnings = 0.0, required this.paymentMethod, this.paymentStatus = 'pending', this.status = OrderStatus.requested, this.washer, required this.createdAt, this.couponCode,  List<OrderItem> items = const <OrderItem>[], this.kind = 'scheduled', this.respondBy, this.cancellationReason, this.completionCode,  List<ServicePhoto> photos = const <ServicePhoto>[], this.completionAttemptsLeft, this.completionDispute}): _addOns = addOns,_items = items,_photos = photos;
+  const _Order({required this.id, required this.vehicle, required this.service,  List<AddOn> addOns = const <AddOn>[], required this.address, required this.scheduledAt, required this.price, this.discount = 0.0, required this.total, this.earnings = 0.0, required this.paymentMethod, this.paymentStatus = 'pending', this.status = OrderStatus.requested, this.washer, required this.createdAt, this.couponCode,  List<OrderItem> items = const <OrderItem>[], this.kind = 'scheduled', this.respondBy, this.cancellationReason, this.completionCode,  List<ServicePhoto> photos = const <ServicePhoto>[], this.completionAttemptsLeft, this.completionDispute, this.notes,  List<String> detailServices = const <String>[], this.hasCoupon = false, this.shop, this.quoteNotes, this.quoteDays, this.returnRequestedAt}): _addOns = addOns,_items = items,_photos = photos,_detailServices = detailServices;
   factory _Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
 
 @override final  String id;
@@ -914,6 +939,26 @@ class _Order implements Order {
 /// Washer only, while washing. 0 = code locked, support review only.
 @override final  int? completionAttemptsLeft;
 @override final  CompletionDispute? completionDispute;
+/// What the customer asked for (detail: the work they want).
+@override final  String? notes;
+/// Detail: the shop's options the customer picked.
+ final  List<String> _detailServices;
+/// Detail: the shop's options the customer picked.
+@override@JsonKey() List<String> get detailServices {
+  if (_detailServices is EqualUnmodifiableListView) return _detailServices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_detailServices);
+}
+
+/// Washer only: the customer's coupon lowers their share.
+@override@JsonKey() final  bool hasCoupon;
+/// Detail orders: the shop and its quote (valid until respondBy while quoted).
+@override final  DetailShopCard? shop;
+@override final  String? quoteNotes;
+/// Days until the car is back.
+@override final  int? quoteDays;
+/// The customer asked for the car back before the work was done.
+@override final  DateTime? returnRequestedAt;
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
@@ -928,18 +973,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.vehicle, vehicle) || other.vehicle == vehicle)&&(identical(other.service, service) || other.service == service)&&const DeepCollectionEquality().equals(other.addOns, _addOns)&&(identical(other.address, address) || other.address == address)&&(identical(other.scheduledAt, scheduledAt) || other.scheduledAt == scheduledAt)&&(identical(other.price, price) || other.price == price)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.total, total) || other.total == total)&&(identical(other.earnings, earnings) || other.earnings == earnings)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.status, status) || other.status == status)&&(identical(other.washer, washer) || other.washer == washer)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.respondBy, respondBy) || other.respondBy == respondBy)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&(identical(other.completionCode, completionCode) || other.completionCode == completionCode)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.completionAttemptsLeft, completionAttemptsLeft) || other.completionAttemptsLeft == completionAttemptsLeft)&&(identical(other.completionDispute, completionDispute) || other.completionDispute == completionDispute));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.vehicle, vehicle) || other.vehicle == vehicle)&&(identical(other.service, service) || other.service == service)&&const DeepCollectionEquality().equals(other.addOns, _addOns)&&(identical(other.address, address) || other.address == address)&&(identical(other.scheduledAt, scheduledAt) || other.scheduledAt == scheduledAt)&&(identical(other.price, price) || other.price == price)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.total, total) || other.total == total)&&(identical(other.earnings, earnings) || other.earnings == earnings)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.status, status) || other.status == status)&&(identical(other.washer, washer) || other.washer == washer)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.respondBy, respondBy) || other.respondBy == respondBy)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&(identical(other.completionCode, completionCode) || other.completionCode == completionCode)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.completionAttemptsLeft, completionAttemptsLeft) || other.completionAttemptsLeft == completionAttemptsLeft)&&(identical(other.completionDispute, completionDispute) || other.completionDispute == completionDispute)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.detailServices, _detailServices)&&(identical(other.hasCoupon, hasCoupon) || other.hasCoupon == hasCoupon)&&(identical(other.shop, shop) || other.shop == shop)&&(identical(other.quoteNotes, quoteNotes) || other.quoteNotes == quoteNotes)&&(identical(other.quoteDays, quoteDays) || other.quoteDays == quoteDays)&&(identical(other.returnRequestedAt, returnRequestedAt) || other.returnRequestedAt == returnRequestedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,vehicle,service,const DeepCollectionEquality().hash(_addOns),address,scheduledAt,price,discount,total,earnings,paymentMethod,paymentStatus,status,washer,createdAt,couponCode,const DeepCollectionEquality().hash(_items),kind,respondBy,cancellationReason,completionCode,const DeepCollectionEquality().hash(_photos),completionAttemptsLeft,completionDispute]);
+    return Object.hashAll([runtimeType,id,vehicle,service,const DeepCollectionEquality().hash(_addOns),address,scheduledAt,price,discount,total,earnings,paymentMethod,paymentStatus,status,washer,createdAt,couponCode,const DeepCollectionEquality().hash(_items),kind,respondBy,cancellationReason,completionCode,const DeepCollectionEquality().hash(_photos),completionAttemptsLeft,completionDispute,notes,const DeepCollectionEquality().hash(_detailServices),hasCoupon,shop,quoteNotes,quoteDays,returnRequestedAt]);
 }
 
 @override
 String toString() {
-    return 'Order(id: $id, vehicle: $vehicle, service: $service, addOns: $addOns, address: $address, scheduledAt: $scheduledAt, price: $price, discount: $discount, total: $total, earnings: $earnings, paymentMethod: $paymentMethod, paymentStatus: $paymentStatus, status: $status, washer: $washer, createdAt: $createdAt, couponCode: $couponCode, items: $items, kind: $kind, respondBy: $respondBy, cancellationReason: $cancellationReason, completionCode: $completionCode, photos: $photos, completionAttemptsLeft: $completionAttemptsLeft, completionDispute: $completionDispute)';
+    return 'Order(id: $id, vehicle: $vehicle, service: $service, addOns: $addOns, address: $address, scheduledAt: $scheduledAt, price: $price, discount: $discount, total: $total, earnings: $earnings, paymentMethod: $paymentMethod, paymentStatus: $paymentStatus, status: $status, washer: $washer, createdAt: $createdAt, couponCode: $couponCode, items: $items, kind: $kind, respondBy: $respondBy, cancellationReason: $cancellationReason, completionCode: $completionCode, photos: $photos, completionAttemptsLeft: $completionAttemptsLeft, completionDispute: $completionDispute, notes: $notes, detailServices: $detailServices, hasCoupon: $hasCoupon, shop: $shop, quoteNotes: $quoteNotes, quoteDays: $quoteDays, returnRequestedAt: $returnRequestedAt)';
 }
 
 
@@ -950,11 +995,11 @@ abstract mixin class _$OrderCopyWith<$Res> implements $OrderCopyWith<$Res> {
   factory _$OrderCopyWith(_Order value, $Res Function(_Order) _then) = __$OrderCopyWithImpl;
 @override @useResult
 $Res call({
- String id, Vehicle vehicle, WashService service, List<AddOn> addOns, Address address, DateTime scheduledAt, double price, double discount, double total, double earnings, PaymentMethod paymentMethod, String paymentStatus, OrderStatus status, Washer? washer, DateTime createdAt, String? couponCode, List<OrderItem> items, String kind, DateTime? respondBy, String? cancellationReason, String? completionCode, List<ServicePhoto> photos, int? completionAttemptsLeft, CompletionDispute? completionDispute
+ String id, Vehicle vehicle, WashService service, List<AddOn> addOns, Address address, DateTime scheduledAt, double price, double discount, double total, double earnings, PaymentMethod paymentMethod, String paymentStatus, OrderStatus status, Washer? washer, DateTime createdAt, String? couponCode, List<OrderItem> items, String kind, DateTime? respondBy, String? cancellationReason, String? completionCode, List<ServicePhoto> photos, int? completionAttemptsLeft, CompletionDispute? completionDispute, String? notes, List<String> detailServices, bool hasCoupon, DetailShopCard? shop, String? quoteNotes, int? quoteDays, DateTime? returnRequestedAt
 });
 
 
-@override $VehicleCopyWith<$Res> get vehicle;@override $WashServiceCopyWith<$Res> get service;@override $AddressCopyWith<$Res> get address;@override $WasherCopyWith<$Res>? get washer;@override $CompletionDisputeCopyWith<$Res>? get completionDispute;
+@override $VehicleCopyWith<$Res> get vehicle;@override $WashServiceCopyWith<$Res> get service;@override $AddressCopyWith<$Res> get address;@override $WasherCopyWith<$Res>? get washer;@override $CompletionDisputeCopyWith<$Res>? get completionDispute;@override $DetailShopCardCopyWith<$Res>? get shop;
 
 }
 /// @nodoc
@@ -967,7 +1012,7 @@ class __$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? vehicle = null,Object? service = null,Object? addOns = null,Object? address = null,Object? scheduledAt = null,Object? price = null,Object? discount = null,Object? total = null,Object? earnings = null,Object? paymentMethod = null,Object? paymentStatus = null,Object? status = null,Object? washer = freezed,Object? createdAt = null,Object? couponCode = freezed,Object? items = null,Object? kind = null,Object? respondBy = freezed,Object? cancellationReason = freezed,Object? completionCode = freezed,Object? photos = null,Object? completionAttemptsLeft = freezed,Object? completionDispute = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? vehicle = null,Object? service = null,Object? addOns = null,Object? address = null,Object? scheduledAt = null,Object? price = null,Object? discount = null,Object? total = null,Object? earnings = null,Object? paymentMethod = null,Object? paymentStatus = null,Object? status = null,Object? washer = freezed,Object? createdAt = null,Object? couponCode = freezed,Object? items = null,Object? kind = null,Object? respondBy = freezed,Object? cancellationReason = freezed,Object? completionCode = freezed,Object? photos = null,Object? completionAttemptsLeft = freezed,Object? completionDispute = freezed,Object? notes = freezed,Object? detailServices = null,Object? hasCoupon = null,Object? shop = freezed,Object? quoteNotes = freezed,Object? quoteDays = freezed,Object? returnRequestedAt = freezed,}) {
   return _then(_Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,vehicle: null == vehicle ? _self.vehicle : vehicle // ignore: cast_nullable_to_non_nullable
@@ -993,7 +1038,14 @@ as String?,completionCode: freezed == completionCode ? _self.completionCode : co
 as String?,photos: null == photos ? _self._photos : photos // ignore: cast_nullable_to_non_nullable
 as List<ServicePhoto>,completionAttemptsLeft: freezed == completionAttemptsLeft ? _self.completionAttemptsLeft : completionAttemptsLeft // ignore: cast_nullable_to_non_nullable
 as int?,completionDispute: freezed == completionDispute ? _self.completionDispute : completionDispute // ignore: cast_nullable_to_non_nullable
-as CompletionDispute?,
+as CompletionDispute?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,detailServices: null == detailServices ? _self._detailServices : detailServices // ignore: cast_nullable_to_non_nullable
+as List<String>,hasCoupon: null == hasCoupon ? _self.hasCoupon : hasCoupon // ignore: cast_nullable_to_non_nullable
+as bool,shop: freezed == shop ? _self.shop : shop // ignore: cast_nullable_to_non_nullable
+as DetailShopCard?,quoteNotes: freezed == quoteNotes ? _self.quoteNotes : quoteNotes // ignore: cast_nullable_to_non_nullable
+as String?,quoteDays: freezed == quoteDays ? _self.quoteDays : quoteDays // ignore: cast_nullable_to_non_nullable
+as int?,returnRequestedAt: freezed == returnRequestedAt ? _self.returnRequestedAt : returnRequestedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -1048,7 +1100,316 @@ $CompletionDisputeCopyWith<$Res>? get completionDispute {
   return $CompletionDisputeCopyWith<$Res>(_self.completionDispute!, (value) {
     return _then(_self.copyWith(completionDispute: value));
   });
+}/// Create a copy of Order
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DetailShopCardCopyWith<$Res>? get shop {
+    if (_self.shop == null) {
+    return null;
+  }
+
+  return $DetailShopCardCopyWith<$Res>(_self.shop!, (value) {
+    return _then(_self.copyWith(shop: value));
+  });
 }
+}
+
+
+/// @nodoc
+mixin _$DetailShopCard {
+
+ String get id; String get brandName; String get district; String get city; String get state; double? get distanceKm;/// The shop's options the customer picks from; the shop quotes them.
+ List<String> get services;
+/// Create a copy of DetailShopCard
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DetailShopCardCopyWith<DetailShopCard> get copyWith => _$DetailShopCardCopyWithImpl<DetailShopCard>(this as DetailShopCard, _$identity);
+
+  /// Serializes this DetailShopCard to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DetailShopCard;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetailShopCard&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.brandName, _this.brandName) || other.brandName == _this.brandName)&&(identical(other.district, _this.district) || other.district == _this.district)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.distanceKm, _this.distanceKm) || other.distanceKm == _this.distanceKm)&&const DeepCollectionEquality().equals(other.services, _this.services));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DetailShopCard;
+  return Object.hash(runtimeType,_this.id,_this.brandName,_this.district,_this.city,_this.state,_this.distanceKm,const DeepCollectionEquality().hash(_this.services));
+}
+
+@override
+String toString() {
+  final _this = this as DetailShopCard;
+  return 'DetailShopCard(id: ${_this.id}, brandName: ${_this.brandName}, district: ${_this.district}, city: ${_this.city}, state: ${_this.state}, distanceKm: ${_this.distanceKm}, services: ${_this.services})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DetailShopCardCopyWith<$Res>  {
+  factory $DetailShopCardCopyWith(DetailShopCard value, $Res Function(DetailShopCard) _then) = _$DetailShopCardCopyWithImpl;
+@useResult
+$Res call({
+ String id, String brandName, String district, String city, String state, double? distanceKm, List<String> services
+});
+
+
+
+
+}
+/// @nodoc
+class _$DetailShopCardCopyWithImpl<$Res>
+    implements $DetailShopCardCopyWith<$Res> {
+  _$DetailShopCardCopyWithImpl(this._self, this._then);
+
+  final DetailShopCard _self;
+  final $Res Function(DetailShopCard) _then;
+
+/// Create a copy of DetailShopCard
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? brandName = null,Object? district = null,Object? city = null,Object? state = null,Object? distanceKm = freezed,Object? services = null,}) {
+  return _then(DetailShopCard(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,brandName: null == brandName ? _self.brandName : brandName // ignore: cast_nullable_to_non_nullable
+as String,district: null == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,distanceKm: freezed == distanceKm ? _self.distanceKm : distanceKm // ignore: cast_nullable_to_non_nullable
+as double?,services: null == services ? _self.services : services // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DetailShopCard].
+extension DetailShopCardPatterns on DetailShopCard {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DetailShopCard value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DetailShopCard() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DetailShopCard value)  $default,){
+final _that = this;
+switch (_that) {
+case _DetailShopCard():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DetailShopCard value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DetailShopCard() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String brandName,  String district,  String city,  String state,  double? distanceKm,  List<String> services)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DetailShopCard() when $default != null:
+return $default(_that.id,_that.brandName,_that.district,_that.city,_that.state,_that.distanceKm,_that.services);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String brandName,  String district,  String city,  String state,  double? distanceKm,  List<String> services)  $default,) {final _that = this;
+switch (_that) {
+case _DetailShopCard():
+return $default(_that.id,_that.brandName,_that.district,_that.city,_that.state,_that.distanceKm,_that.services);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String brandName,  String district,  String city,  String state,  double? distanceKm,  List<String> services)?  $default,) {final _that = this;
+switch (_that) {
+case _DetailShopCard() when $default != null:
+return $default(_that.id,_that.brandName,_that.district,_that.city,_that.state,_that.distanceKm,_that.services);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DetailShopCard implements DetailShopCard {
+  const _DetailShopCard({required this.id, required this.brandName, this.district = '', this.city = '', this.state = '', this.distanceKm,  List<String> services = const <String>[]}): _services = services;
+  factory _DetailShopCard.fromJson(Map<String, dynamic> json) => _$DetailShopCardFromJson(json);
+
+@override final  String id;
+@override final  String brandName;
+@override@JsonKey() final  String district;
+@override@JsonKey() final  String city;
+@override@JsonKey() final  String state;
+@override final  double? distanceKm;
+/// The shop's options the customer picks from; the shop quotes them.
+ final  List<String> _services;
+/// The shop's options the customer picks from; the shop quotes them.
+@override@JsonKey() List<String> get services {
+  if (_services is EqualUnmodifiableListView) return _services;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_services);
+}
+
+
+/// Create a copy of DetailShopCard
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DetailShopCardCopyWith<_DetailShopCard> get copyWith => __$DetailShopCardCopyWithImpl<_DetailShopCard>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DetailShopCardToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetailShopCard&&(identical(other.id, id) || other.id == id)&&(identical(other.brandName, brandName) || other.brandName == brandName)&&(identical(other.district, district) || other.district == district)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&const DeepCollectionEquality().equals(other.services, _services));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,brandName,district,city,state,distanceKm,const DeepCollectionEquality().hash(_services));
+}
+
+@override
+String toString() {
+    return 'DetailShopCard(id: $id, brandName: $brandName, district: $district, city: $city, state: $state, distanceKm: $distanceKm, services: $services)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DetailShopCardCopyWith<$Res> implements $DetailShopCardCopyWith<$Res> {
+  factory _$DetailShopCardCopyWith(_DetailShopCard value, $Res Function(_DetailShopCard) _then) = __$DetailShopCardCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String brandName, String district, String city, String state, double? distanceKm, List<String> services
+});
+
+
+
+
+}
+/// @nodoc
+class __$DetailShopCardCopyWithImpl<$Res>
+    implements _$DetailShopCardCopyWith<$Res> {
+  __$DetailShopCardCopyWithImpl(this._self, this._then);
+
+  final _DetailShopCard _self;
+  final $Res Function(_DetailShopCard) _then;
+
+/// Create a copy of DetailShopCard
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? brandName = null,Object? district = null,Object? city = null,Object? state = null,Object? distanceKm = freezed,Object? services = null,}) {
+  return _then(_DetailShopCard(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,brandName: null == brandName ? _self.brandName : brandName // ignore: cast_nullable_to_non_nullable
+as String,district: null == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,distanceKm: freezed == distanceKm ? _self.distanceKm : distanceKm // ignore: cast_nullable_to_non_nullable
+as double?,services: null == services ? _self._services : services // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
 }
 
 

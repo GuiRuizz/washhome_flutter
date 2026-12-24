@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/order.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wh_card.dart';
@@ -16,7 +15,7 @@ class CompletionCodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = order.completionCode;
-    if (order.status != OrderStatus.washing || code == null) return const SizedBox.shrink();
+    if (order.status != order.finalStage || code == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return WHCard(
       child: Column(

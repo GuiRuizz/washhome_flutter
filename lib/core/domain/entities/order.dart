@@ -67,9 +67,39 @@ abstract class Order with _$Order {
     /// Washer only, while washing. 0 = code locked, support review only.
     int? completionAttemptsLeft,
     CompletionDispute? completionDispute,
+    /// What the customer asked for (detail: the work they want).
+    String? notes,
+    /// Detail: the shop's options the customer picked.
+    @Default(<String>[]) List<String> detailServices,
+    /// Washer only: the customer's coupon lowers their share.
+    @Default(false) bool hasCoupon,
+    /// Detail orders: the shop and its quote (valid until respondBy while quoted).
+    DetailShopCard? shop,
+    String? quoteNotes,
+    /// Days until the car is back.
+    int? quoteDays,
+    /// The customer asked for the car back before the work was done.
+    DateTime? returnRequestedAt,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);
+}
+
+/// A detail shop as customers see it.
+@freezed
+abstract class DetailShopCard with _$DetailShopCard {
+  const factory DetailShopCard({
+    required String id,
+    required String brandName,
+    @Default('') String district,
+    @Default('') String city,
+    @Default('') String state,
+    double? distanceKm,
+    /// The shop's options the customer picks from; the shop quotes them.
+    @Default(<String>[]) List<String> services,
+  }) = _DetailShopCard;
+
+  factory DetailShopCard.fromJson(Map<String, dynamic> json) => _$DetailShopCardFromJson(json);
 }
 
 @freezed
@@ -119,6 +149,15 @@ abstract class CompletionDispute with _$CompletionDispute {
 
 extension OrderX on Order {
   bool get isOnDemand => kind == 'on_demand';
+  bool get isDetail => kind == 'detail';
+
+  /// The status in which the Washer finishes with the customer's code.
+  OrderStatus get finalStage => isDetail ? OrderStatus.delivering : OrderStatus.washing;
+
+  int get progressIndex => status.progressIndexIn(kind);
+
+  /// 0..1 along the order's steps.
+  double get progress => (progressIndex + 1) / OrderStatus.progressionFor(kind).length;
 
   /// Paid online and still has something to pay.
   bool get needsPayment =>
@@ -126,10 +165,16 @@ extension OrderX on Order {
       status != OrderStatus.cancelled &&
       status != OrderStatus.expired &&
       paymentStatus != 'paid' &&
-      paymentStatus != 'refunded';
+      paymentStatus != 'refunded' &&
+      // A detail order is paid only to approve the shop's quote.
+      (!isDetail || status == OrderStatus.quoted);
 
   /// Headline: the service, or how many cars the order has.
-  String get title => items.length > 1 ? 'Lavagem de ${items.length} carros' : service.name;
+  String get title => isDetail
+      ? (items.length > 1 ? 'Detail de ${items.length} carros' : 'Detail')
+      : items.length > 1
+          ? 'Lavagem de ${items.length} carros'
+          : service.name;
 
   /// The order's cars on one line.
   String get vehiclesLabel => items.length > 1

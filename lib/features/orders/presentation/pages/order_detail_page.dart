@@ -14,6 +14,7 @@ import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_state_views.dart';
 import '../../../../core/widgets/wh_status_badge.dart';
 import '../orders_stream.dart';
+import '../../../detail/detail_widgets.dart';
 import '../../../payments/presentation/widgets/payment_card.dart';
 import '../widgets/completion_code_card.dart';
 import '../widgets/order_status_timeline.dart';
@@ -92,6 +93,7 @@ class OrderDetailPage extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                DetailCustomerCard(order: order),
                 CompletionCodeCard(order: order),
                 PaymentCard(order: order),
                 const SizedBox(height: 16),
@@ -218,7 +220,7 @@ class OrderDetailPage extends ConsumerWidget {
                     children: [
                       Text('Linha do tempo', style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 20),
-                      OrderStatusTimeline(status: order.status, compact: true),
+                      OrderStatusTimeline(status: order.status, kind: order.kind, compact: true),
                     ],
                   ),
                 ),

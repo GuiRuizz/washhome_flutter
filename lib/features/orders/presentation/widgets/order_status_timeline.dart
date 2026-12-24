@@ -9,10 +9,13 @@ class OrderStatusTimeline extends StatelessWidget {
   const OrderStatusTimeline({
     super.key,
     required this.status,
+    this.kind = 'scheduled',
     this.compact = false,
   });
 
   final OrderStatus status;
+  /// The order's kind: detail orders have their own steps.
+  final String kind;
   final bool compact;
 
   @override
@@ -28,18 +31,19 @@ class OrderStatusTimeline extends StatelessWidget {
       );
     }
 
-    final currentIndex = status.progressIndex;
+    final steps = OrderStatus.progressionFor(kind);
+    final currentIndex = status.progressIndexIn(kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < OrderStatus.progression.length; i++)
+        for (var i = 0; i < steps.length; i++)
           _buildRow(
             context: context,
-            label: OrderStatus.progression[i].label,
+            label: steps[i].label,
             done: i < currentIndex,
             current: i == currentIndex,
             color: i <= currentIndex ? AppColors.primary : Theme.of(context).dividerColor,
-            isLast: i == OrderStatus.progression.length - 1,
+            isLast: i == steps.length - 1,
           ),
       ],
     );

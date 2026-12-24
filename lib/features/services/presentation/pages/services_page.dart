@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/vehicle.dart';
+import '../../../../core/features/feature_flags.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
+import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_section_header.dart';
 import '../../../../core/widgets/wh_shimmer.dart';
 import '../../../../core/widgets/wh_state_views.dart';
+import '../../../detail/detail_repository.dart';
+import '../../../detail/detail_widgets.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../catalog_controller.dart';
 import '../widgets/service_card.dart';
@@ -66,6 +70,36 @@ class ServicesPage extends ConsumerWidget {
                       onTap: () => context.push('/booking'),
                     ),
                   ),
+                if (ref.watch(featureOnProvider(Feature.detail))) ...[
+                  const SizedBox(height: 20),
+                  const WHSectionHeader(title: 'Detail com orçamento'),
+                  const SizedBox(height: 8),
+                  WHCard(
+                    onTap: () => context.push('/booking?service=detail'),
+                    child: Text(
+                      'Uma loja especializada busca o carro, faz o detalhamento e devolve. '
+                      'O preço vem no orçamento da loja, com os adicionais que você pedir.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  switch (ref.watch(detailShopsProvider((null, null)))) {
+                    AsyncData(:final value) when value.isNotEmpty => Column(
+                        children: [
+                          for (final shop in value)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: WHCard(child: ShopLine(shop: shop)),
+                            ),
+                        ],
+                      ),
+                    AsyncLoading() => const LinearProgressIndicator(),
+                    _ => Text(
+                        'Nenhuma loja atendendo agora. No pedido você vê as lojas livres no horário que escolher.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  },
+                ],
                 const SizedBox(height: 20),
                 const WHSectionHeader(title: 'Adicionais'),
                 const SizedBox(height: 8),

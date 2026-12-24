@@ -22,6 +22,7 @@ import '../../../orders/presentation/orders_stream.dart';
 import '../../../orders/presentation/widgets/order_status_timeline.dart';
 import '../../../orders/presentation/widgets/response_deadline.dart';
 import '../../../orders/presentation/widgets/service_photos_card.dart';
+import '../../../detail/detail_widgets.dart';
 import '../washer_providers.dart';
 import '../widgets/washer_completion_card.dart';
 
@@ -32,6 +33,17 @@ const _advanceLabel = {
   OrderStatus.onTheWay: 'Cheguei',
   OrderStatus.arrived: 'Iniciar lavagem',
 };
+
+/// Detail orders: pick the car up, work on it at the shop, bring it back;
+/// delivering → completed needs the customer's code.
+const _detailAdvanceLabel = {
+  OrderStatus.accepted: 'Estou indo buscar o carro',
+  OrderStatus.pickingUp: 'O carro chegou na loja',
+  OrderStatus.atShop: 'Saí para devolver o carro',
+};
+
+/// The Washer shares their position while on the road.
+const _onTheRoad = {OrderStatus.accepted, OrderStatus.onTheWay, OrderStatus.pickingUp, OrderStatus.delivering};
 
 class WasherJobPage extends ConsumerStatefulWidget {
   const WasherJobPage({super.key, required this.orderId});
@@ -52,7 +64,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
     super.initState();
     ref.listenManual(liveOrderProvider(widget.orderId), (_, next) {
       final status = next.value?.status;
-      _shareLocation(status == OrderStatus.accepted || status == OrderStatus.onTheWay);
+      _shareLocation(_onTheRoad.contains(status));
     }, fireImmediately: true);
   }
 
@@ -133,7 +145,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
 
   Widget _content(BuildContext context, Order order) {
     final theme = Theme.of(context);
-    final label = _advanceLabel[order.status];
+    final label = (order.isDetail ? _detailAdvanceLabel : _advanceLabel)[order.status];
     final address = order.address;
     return ListView(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
@@ -165,9 +177,25 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
                 ),
               const SizedBox(height: 6),
               Text(
-                'Você recebe ${Formatters.currency(order.earnings)}',
+                order.status == OrderStatus.quoteRequested
+                    ? 'Defina o valor no orçamento'
+                    : 'Você recebe ${Formatters.currency(order.earnings)}',
                 style: theme.textTheme.bodySmall,
               ),
+              if (order.isDetail && (order.detailServices.isNotEmpty || order.notes != null)) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'O cliente pediu: ${order.detailServices.join(', ')}${order.notes == null ? '' : '\n“${order.notes}”'}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+              if (order.quoteNotes != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Orçamento: ${order.quoteNotes}${order.quoteDays != null ? ' · devolução em até ${order.quoteDays} dia(s)' : ''}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -216,7 +244,33 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
           ),
           const SizedBox(height: 16),
         ],
-        if (order.status == OrderStatus.washing) ...[
+        if (order.returnRequestedAt != null && order.status == OrderStatus.delivering) ...[
+          Text(
+            'O cliente pediu o carro de volta. Devolva o carro e conclua com o código dele: você recebe normalmente.',
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.warning),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (order.status == OrderStatus.quoteRequested) ...[
+          QuoteForm(order: order),
+          const SizedBox(height: 16),
+        ],
+        if (order.status == OrderStatus.quoted) ...[
+          WHCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Orçamento enviado', style: theme.textTheme.titleMedium),
+                Text(
+                  'Se o cliente aprovar e pagar, você recebe ${Formatters.currency(order.earnings)}.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (order.status == order.finalStage) ...[
           WasherCompletionCard(order: order),
           const SizedBox(height: 16),
         ],
@@ -245,7 +299,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
             children: [
               Text('Linha do tempo', style: theme.textTheme.titleMedium),
               const SizedBox(height: 20),
-              OrderStatusTimeline(status: order.status, compact: true),
+              OrderStatusTimeline(status: order.status, kind: order.kind, compact: true),
             ],
           ),
         ),
