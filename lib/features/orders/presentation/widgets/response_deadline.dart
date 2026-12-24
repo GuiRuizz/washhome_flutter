@@ -25,7 +25,7 @@ class _ResponseDeadlineState extends State<ResponseDeadline> {
   @override
   void initState() {
     super.initState();
-    if (widget.order.isOnDemand) {
+    if (widget.order.isOnDemand || widget.order.isDetail) {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
     }
   }
@@ -40,12 +40,21 @@ class _ResponseDeadlineState extends State<ResponseDeadline> {
   Widget build(BuildContext context) {
     final order = widget.order;
     final respondBy = order.respondBy;
-    if (order.status != OrderStatus.requested || respondBy == null) return const SizedBox.shrink();
+    const waiting = {OrderStatus.requested, OrderStatus.quoteRequested, OrderStatus.quoted};
+    if (!waiting.contains(order.status) || respondBy == null) return const SizedBox.shrink();
 
     final left = respondBy.difference(DateTime.now());
     final secs = left.isNegative ? 0 : left.inSeconds;
     final clock = '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
-    final text = order.isOnDemand
+    final text = order.isDetail
+        ? order.status == OrderStatus.quoteRequested
+            ? widget.washer
+                ? 'Envie o orçamento em $clock'
+                : 'A loja tem $clock para enviar o orçamento'
+            : widget.washer
+                ? 'O cliente tem $clock para aprovar'
+                : 'Orçamento válido por $clock'
+        : order.isOnDemand
         ? widget.washer
             ? 'Lavagem imediata · aceite em $clock'
             : order.paymentStatus != 'paid'

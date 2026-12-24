@@ -40,19 +40,23 @@ class BookingStepDateTime extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Quando você prefere?',
+          booking.detail ? 'Quando a loja busca o carro?' : 'Quando você prefere?',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 6),
         Text(
-          'Peça agora ou escolha um dia e um horário disponíveis.',
+          booking.detail
+              ? 'A partir de 2 horas: a loja precisa orçar e você aprovar.'
+              : 'Peça agora ou escolha um dia e um horário disponíveis.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: 20),
-        _OrderNowCard(
-          selected: booking.onDemand,
-          onTap: () => ref.read(bookingControllerProvider.notifier).setOnDemand(),
-        ),
+        if (!booking.detail) ...[
+          const SizedBox(height: 20),
+          _OrderNowCard(
+            selected: booking.onDemand,
+            onTap: () => ref.read(bookingControllerProvider.notifier).setOnDemand(),
+          ),
+        ],
         const SizedBox(height: 20),
         Text(
           'Ou agende: próximos 14 dias',
@@ -95,7 +99,7 @@ class BookingStepDateTime extends ConsumerWidget {
             children: [
               // Past slots of today can't be booked.
               for (final slot in value.where(
-                (s) => s.start.isAfter(DateTime.now()),
+                (s) => s.start.isAfter(DateTime.now().add(Duration(hours: booking.detail ? 2 : 0))),
               ))
                 WHChip(
                   label: Formatters.time(slot.start),

@@ -26,6 +26,7 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/splash/presentation/splash_controller.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
+import '../../features/detail/detail_shop_page.dart';
 import '../../features/store/presentation/pages/cart_page.dart';
 import '../../features/store/presentation/pages/checkout_page.dart';
 import '../../features/store/presentation/pages/product_page.dart';
@@ -230,6 +231,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/booking',
         builder: (context, state) => BookingPage(
           repeatOrder: state.extra is Order ? state.extra as Order : null,
+          detail: state.uri.queryParameters['service'] == 'detail',
         ),
       ),
       GoRoute(
@@ -238,6 +240,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           orderId: state.pathParameters['orderId']!,
         ),
       ),
+      GoRoute(path: '/washer/shop', builder: (context, state) => const DetailShopPage()),
       GoRoute(
         path: '/tracking/:orderId',
         builder: (context, state) => TrackingPage(

@@ -14,9 +14,21 @@ void main() {
         OrderStatus.completed,
       ],
     );
-    expect(OrderStatus.requested.next, OrderStatus.accepted);
-    expect(OrderStatus.washing.next, OrderStatus.completed);
-    expect(OrderStatus.completed.next, isNull);
+    expect(OrderStatus.washing.progressIndexIn('scheduled'), 4);
+  });
+
+  test('detail: orçamento, busca, loja e devolução', () {
+    expect(OrderStatus.progressionFor('detail'), [
+      OrderStatus.quoteRequested,
+      OrderStatus.quoted,
+      OrderStatus.accepted,
+      OrderStatus.pickingUp,
+      OrderStatus.atShop,
+      OrderStatus.delivering,
+      OrderStatus.completed,
+    ]);
+    expect(OrderStatus.atShop.progressIndexIn('detail'), 4);
+    expect(OrderStatus.quoted.isActive, isTrue);
   });
 
   test('statuses ativos e finais', () {

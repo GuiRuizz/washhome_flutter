@@ -189,6 +189,22 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ),
+            if (ref.watch(featureOnProvider(Feature.detail)))
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: WHCard(
+                    onTap: () => context.push('/booking?service=detail'),
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.auto_awesome, color: AppColors.primary),
+                      title: const Text('Detail com orçamento'),
+                      subtitle: const Text('Uma loja especializada busca o carro, faz o detalhamento e devolve na sua casa.'),
+                      trailing: const Icon(Icons.chevron_right),
+                    ),
+                  ),
+                ),
+              ),
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
@@ -349,7 +365,7 @@ class _ActiveOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (order.status.progressIndex + 1) / 6;
+    final progress = order.progress;
     return WHCard(
       onTap: () => context.push('/tracking/${order.id}'),
       child: Column(

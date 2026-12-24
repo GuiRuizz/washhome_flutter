@@ -85,6 +85,21 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
       : CompletionDispute.fromJson(
           json['completionDispute'] as Map<String, dynamic>,
         ),
+  notes: json['notes'] as String?,
+  detailServices:
+      (json['detailServices'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
+  hasCoupon: json['hasCoupon'] as bool? ?? false,
+  shop: json['shop'] == null
+      ? null
+      : DetailShopCard.fromJson(json['shop'] as Map<String, dynamic>),
+  quoteNotes: json['quoteNotes'] as String?,
+  quoteDays: (json['quoteDays'] as num?)?.toInt(),
+  returnRequestedAt: json['returnRequestedAt'] == null
+      ? null
+      : DateTime.parse(json['returnRequestedAt'] as String),
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -112,6 +127,13 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'photos': instance.photos,
   'completionAttemptsLeft': instance.completionAttemptsLeft,
   'completionDispute': instance.completionDispute,
+  'notes': instance.notes,
+  'detailServices': instance.detailServices,
+  'hasCoupon': instance.hasCoupon,
+  'shop': instance.shop,
+  'quoteNotes': instance.quoteNotes,
+  'quoteDays': instance.quoteDays,
+  'returnRequestedAt': instance.returnRequestedAt?.toIso8601String(),
 };
 
 const _$PaymentMethodEnumMap = {
@@ -129,7 +151,38 @@ const _$OrderStatusEnumMap = {
   OrderStatus.completed: 'completed',
   OrderStatus.cancelled: 'cancelled',
   OrderStatus.expired: 'expired',
+  OrderStatus.quoteRequested: 'quoteRequested',
+  OrderStatus.quoted: 'quoted',
+  OrderStatus.pickingUp: 'pickingUp',
+  OrderStatus.atShop: 'atShop',
+  OrderStatus.delivering: 'delivering',
 };
+
+_DetailShopCard _$DetailShopCardFromJson(Map<String, dynamic> json) =>
+    _DetailShopCard(
+      id: json['id'] as String,
+      brandName: json['brandName'] as String,
+      district: json['district'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      state: json['state'] as String? ?? '',
+      distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+      services:
+          (json['services'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+    );
+
+Map<String, dynamic> _$DetailShopCardToJson(_DetailShopCard instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'brandName': instance.brandName,
+      'district': instance.district,
+      'city': instance.city,
+      'state': instance.state,
+      'distanceKm': instance.distanceKm,
+      'services': instance.services,
+    };
 
 _OrderItem _$OrderItemFromJson(Map<String, dynamic> json) => _OrderItem(
   id: json['id'] as String,

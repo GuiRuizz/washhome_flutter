@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/vehicle.dart';
+import '../../../../core/features/feature_flags.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
@@ -49,7 +50,7 @@ class BookingStepService extends ConsumerWidget {
               for (var i = 0; i < quote.lines.length; i++)
                 WHChip(
                   label: '${quote.lines[i].vehicle?.displayName ?? 'Carro'}'
-                      '${quote.lines[i].price == null ? '' : ' · ${Formatters.currency(quote.lines[i].price!)}'}',
+                      '${booking.detail ? ' · Detail' : quote.lines[i].price == null ? '' : ' · ${Formatters.currency(quote.lines[i].price!)}'}',
                   selected: i == active,
                   onSelected: () => ref.read(bookingControllerProvider.notifier).setActiveCar(i),
                 ),
@@ -67,12 +68,12 @@ class BookingStepService extends ConsumerWidget {
                       onTap: () => ref
                           .read(bookingControllerProvider.notifier)
                           .selectService(service.id),
-                      borderColor: line.car.serviceId == service.id ? AppColors.primary : null,
+                      borderColor: !booking.detail && line.car.serviceId == service.id ? AppColors.primary : null,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
-                            line.car.serviceId == service.id
+                            !booking.detail && line.car.serviceId == service.id
                                 ? PhosphorIcons.checkCircle
                                 : PhosphorIcons.sparkle,
                             color: AppColors.primaryOn(context),
@@ -99,6 +100,35 @@ class BookingStepService extends ConsumerWidget {
                       ),
                     ),
                   ),
+                if (ref.watch(featureOnProvider(Feature.detail)))
+                  WHCard(
+                    onTap: () => ref.read(bookingControllerProvider.notifier).selectDetail(),
+                    borderColor: booking.detail ? AppColors.primary : null,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          booking.detail ? PhosphorIcons.checkCircle : Icons.auto_awesome,
+                          color: AppColors.primaryOn(context),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Detail com orçamento', style: Theme.of(context).textTheme.titleMedium),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Uma loja especializada busca o carro, faz o detalhamento e devolve. '
+                                'Um orçamento só para todos os carros.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Text('Adicionais (opcional)', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
@@ -110,7 +140,7 @@ class BookingStepService extends ConsumerWidget {
                         .toggleAddOn(addOn.id),
                     title: Text(addOn.name),
                     secondary: Icon(PhosphorIcons.plus, color: AppColors.primary),
-                    subtitle: Text('+ ${Formatters.currency(addOn.price)}'),
+                    subtitle: Text(booking.detail ? 'No orçamento da loja' : '+ ${Formatters.currency(addOn.price)}'),
                     activeColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../core/domain/entities/enums.dart';
+import '../../../../core/domain/entities/order.dart';
 
 part 'booking_state.freezed.dart';
 
@@ -33,5 +34,13 @@ abstract class BookingState with _$BookingState {
     @Default(false) bool couponApplied,
     @Default(PaymentMethod.pix) PaymentMethod paymentMethod,
     @Default(false) bool submitting,
+    /// Detail: a shop quotes every car instead of catalog services.
+    @Default(false) bool detail,
+    /// Detail shop, chosen among those free at [selectedTime].
+    DetailShopCard? shop,
+    /// Detail: the shop's options picked.
+    @Default(<String>[]) List<String> picked,
+    /// Detail: optional details for the shop.
+    @Default('') String notes,
   }) = _BookingState;
 }
