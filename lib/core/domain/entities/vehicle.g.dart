@@ -34,4 +34,5 @@ const _$VehicleTypeEnumMap = {
   VehicleType.suv: 'suv',
   VehicleType.pickup: 'pickup',
   VehicleType.van: 'van',
+  VehicleType.moto: 'moto',
 };

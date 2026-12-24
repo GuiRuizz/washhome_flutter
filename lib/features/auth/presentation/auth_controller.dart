@@ -51,4 +51,16 @@ class AuthController extends AsyncNotifier<User?> {
   Future<void> updateProfile(User user, {XFile? photo}) async {
     state = AsyncData(await ref.read(authRepositoryProvider).updateProfile(user, photo: photo));
   }
+
+  /// The tips after login were closed: saved on the account, so they show once.
+  Future<void> markTutorialDone() async {
+    final user = state.value;
+    if (user == null || user.tutorialDone) return;
+    state = AsyncData(user.copyWith(tutorialDone: true));
+    try {
+      await ref.read(apiClientProvider).patch('/users/me', body: {'tutorialDone': true});
+    } catch (_) {
+      // Not saved: the tips show again on the next login, nothing else breaks.
+    }
+  }
 }

@@ -13,7 +13,9 @@ enum VehicleType {
   @JsonValue('pickup')
   pickup('pickup', 'Pickup', 1.4),
   @JsonValue('van')
-  van('van', 'Van', 1.5);
+  van('van', 'Van', 1.5),
+  @JsonValue('moto')
+  moto('moto', 'Moto', 0.6);
 
   const VehicleType(this.value, this.label, this.multiplier);
 
