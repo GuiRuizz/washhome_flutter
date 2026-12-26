@@ -126,14 +126,27 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ],
                       ),
                     ),
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.14),
-                      child: Text(
-                        Formatters.initials(user?.name ?? 'Wash Home'),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.primaryOn(context),
-                            ),
+                    Tooltip(
+                      message: 'Perfil',
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => context.go('/profile'),
+                        child: CircleAvatar(
+                          radius: 24,
+                          backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                          // API paths ("media/avatars/...") resolve against the API; Google's are absolute.
+                          backgroundImage: (user?.photoUrl?.isNotEmpty ?? false)
+                              ? NetworkImage(ref.read(apiClientProvider).mediaUrl(user!.photoUrl!))
+                              : null,
+                          child: (user?.photoUrl?.isNotEmpty ?? false)
+                              ? null
+                              : Text(
+                                  Formatters.initials(user?.name ?? 'Wash Home'),
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        color: AppColors.primaryOn(context),
+                                      ),
+                                ),
+                        ),
                       ),
                     ),
                   ],
