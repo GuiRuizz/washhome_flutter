@@ -11,6 +11,8 @@ abstract class Vehicle with _$Vehicle {
     required String brand,
     required String model,
     required String color,
+    /// "#rrggbb"; empty on vehicles saved before the colour dropdown.
+    @Default('') String colorHex,
     required String plate,
     @Default(VehicleType.hatch) VehicleType type,
     @Default(false) bool isPrimary,

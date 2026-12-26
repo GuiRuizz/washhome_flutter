@@ -9,6 +9,7 @@ import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
 import '../vehicles_controller.dart';
+import '../widgets/vehicle_color_field.dart';
 
 class VehicleFormPage extends ConsumerStatefulWidget {
   const VehicleFormPage({super.key, this.vehicleId});
@@ -23,7 +24,7 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _brand = TextEditingController();
   final _model = TextEditingController();
-  final _color = TextEditingController();
+  VehicleColor? _color;
   final _plate = TextEditingController();
   VehicleType _type = VehicleType.hatch;
   bool _isPrimary = false;
@@ -34,7 +35,6 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
   void dispose() {
     _brand.dispose();
     _model.dispose();
-    _color.dispose();
     _plate.dispose();
     super.dispose();
   }
@@ -45,7 +45,7 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
     if (vehicle == null) return;
     _brand.text = vehicle.brand;
     _model.text = vehicle.model;
-    _color.text = vehicle.color;
+    _color = (name: vehicle.color, hex: vehicle.colorHex.isEmpty ? hexForName(vehicle.color) : vehicle.colorHex);
     _plate.text = vehicle.plate;
     _type = vehicle.type;
     _isPrimary = vehicle.isPrimary;
@@ -58,7 +58,8 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
       id: widget.vehicleId ?? '',
       brand: _brand.text.trim(),
       model: _model.text.trim(),
-      color: _color.text.trim(),
+      color: _color!.name,
+      colorHex: _color!.hex,
       plate: _plate.text.toUpperCase(),
       type: _type,
       isPrimary: _isPrimary,
@@ -117,12 +118,13 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                   validator: (value) => Validators.required(value, 'modelo'),
                 ),
                 const SizedBox(height: 16),
-                WHTextField(
-                  label: 'Cor',
-                  hint: 'Ex.: Prata',
-                  controller: _color,
-                  textCapitalization: TextCapitalization.words,
-                  validator: (value) => Validators.required(value, 'cor'),
+                VehicleColorField(
+                  value: _color,
+                  extra: [
+                    for (final v in vehicles)
+                      (name: v.color, hex: v.colorHex.isEmpty ? hexForName(v.color) : v.colorHex),
+                  ],
+                  onChanged: (color) => setState(() => _color = color),
                 ),
                 const SizedBox(height: 16),
                 WHTextField(

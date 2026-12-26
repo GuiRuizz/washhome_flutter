@@ -40,6 +40,7 @@ class ApiVehicleRepository implements VehicleRepository {
         'brand': vehicle.brand,
         'model': vehicle.model,
         'color': vehicle.color,
+        'colorHex': vehicle.colorHex,
         'plate': vehicle.plate,
         'type': vehicle.type.value,
         'isPrimary': vehicle.isPrimary,
@@ -51,6 +52,7 @@ class ApiVehicleRepository implements VehicleRepository {
       brand: '${json['brand'] ?? ''}',
       model: '${json['model'] ?? ''}',
       color: '${json['color'] ?? ''}',
+      colorHex: '${json['colorHex'] ?? ''}',
       plate: '${json['plate'] ?? ''}',
       type: VehicleType.values.firstWhere(
         (e) => e.value == json['type'],
