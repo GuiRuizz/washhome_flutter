@@ -11,6 +11,7 @@ _Vehicle _$VehicleFromJson(Map<String, dynamic> json) => _Vehicle(
   brand: json['brand'] as String,
   model: json['model'] as String,
   color: json['color'] as String,
+  colorHex: json['colorHex'] as String? ?? '',
   plate: json['plate'] as String,
   type:
       $enumDecodeNullable(_$VehicleTypeEnumMap, json['type']) ??
@@ -23,6 +24,7 @@ Map<String, dynamic> _$VehicleToJson(_Vehicle instance) => <String, dynamic>{
   'brand': instance.brand,
   'model': instance.model,
   'color': instance.color,
+  'colorHex': instance.colorHex,
   'plate': instance.plate,
   'type': _$VehicleTypeEnumMap[instance.type]!,
   'isPrimary': instance.isPrimary,

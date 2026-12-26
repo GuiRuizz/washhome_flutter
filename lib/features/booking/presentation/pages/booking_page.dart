@@ -72,7 +72,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     return ServiceCarViewer(
       serviceId: car?.serviceId,
       vehicleType: vehicle?.type ?? VehicleType.hatch,
-      vehicleColor: vehicle?.color ?? '',
+      // the viewer takes "#rrggbb" or a colour name
+      vehicleColor: (vehicle?.colorHex.isNotEmpty ?? false) ? vehicle!.colorHex : vehicle?.color ?? '',
     );
   }
 
