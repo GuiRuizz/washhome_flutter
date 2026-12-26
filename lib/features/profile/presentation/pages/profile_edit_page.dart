@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +13,7 @@ import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../widgets/avatar_crop.dart';
 
 class ProfileEditPage extends ConsumerStatefulWidget {
   const ProfileEditPage({super.key});
@@ -28,7 +27,8 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  XFile? _pickedPhoto;
+  /// Cropped PNG, not saved yet.
+  Uint8List? _photo;
   bool _saving = false;
 
   @override
@@ -49,9 +49,8 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   }
 
   ImageProvider? _avatarFor(User? user) {
-    final picked = _pickedPhoto;
-    // Preview of the picked file; works on mobile and web (blob URL).
-    if (picked != null) return kIsWeb ? NetworkImage(picked.path) : FileImage(File(picked.path));
+    final picked = _photo;
+    if (picked != null) return MemoryImage(picked);
     final photo = user?.photoUrl;
     if (photo == null || photo.isEmpty) return null;
     return NetworkImage(ref.read(apiClientProvider).mediaUrl(photo));
@@ -61,10 +60,13 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     final picker = ImagePicker();
     final image = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 720,
+      imageQuality: 90,
+      maxWidth: 1600, // room to zoom in the crop
     );
-    if (image != null && mounted) setState(() => _pickedPhoto = image);
+    final bytes = await image?.readAsBytes();
+    if (bytes == null || !mounted) return;
+    final cropped = await cropAvatar(context, bytes);
+    if (cropped != null && mounted) setState(() => _photo = cropped);
   }
 
   Future<void> _save() async {
@@ -79,7 +81,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
         email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
       );
-      await ref.read(authControllerProvider.notifier).updateProfile(updated, photo: _pickedPhoto);
+      await ref.read(authControllerProvider.notifier).updateProfile(
+            updated,
+            photo: _photo == null ? null : XFile.fromData(_photo!, name: 'avatar.png', mimeType: 'image/png'),
+          );
       if (!mounted) return;
       WHAppBar.back(context);
       ScaffoldMessenger.of(context).showSnackBar(

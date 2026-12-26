@@ -87,7 +87,8 @@ class ApiAuthRepository implements AuthRepository {
     var data = await _api.patch('/users/me', body: {'name': user.name, 'phone': user.phone});
     if (photo != null) {
       final form = FormData.fromMap({
-        'photo': MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name),
+        // XFile.fromData has an empty name on mobile, and the API only sees a part with a filename as a file.
+        'photo': MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name.isEmpty ? 'avatar.png' : photo.name),
       });
       data = await _api.upload('/users/me/photo', form, method: 'PUT');
     }
@@ -132,6 +133,7 @@ class ApiAuthRepository implements AuthRepository {
           ? null
           : userMap['photoUrl'] as String?,
       role: userMap['role'] as String? ?? 'customer',
+      tutorialDone: userMap['tutorialDone'] == true,
     );
   }
 }
