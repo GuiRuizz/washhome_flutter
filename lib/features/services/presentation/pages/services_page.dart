@@ -5,26 +5,37 @@ import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/features/feature_flags.dart';
-import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_section_header.dart';
 import '../../../../core/widgets/wh_shimmer.dart';
 import '../../../../core/widgets/wh_state_views.dart';
+import '../../../addresses/presentation/addresses_controller.dart';
 import '../../../detail/detail_repository.dart';
 import '../../../detail/detail_widgets.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../catalog_controller.dart';
+import '../widgets/country_field.dart';
 import '../widgets/service_card.dart';
 
-class ServicesPage extends ConsumerWidget {
+class ServicesPage extends ConsumerStatefulWidget {
   const ServicesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(catalogControllerProvider);
+  ConsumerState<ServicesPage> createState() => _ServicesPageState();
+}
+
+class _ServicesPageState extends ConsumerState<ServicesPage> {
+  String? _country;
+
+  @override
+  Widget build(BuildContext context) {
+    final country =
+        _country ?? ref.watch(addressesControllerProvider).value?.firstOrNull?.country ?? baseCountry;
+    final catalog = ref.watch(catalogProvider(country));
     final vehicles = ref.watch(vehiclesControllerProvider).value ?? const [];
     final primary = vehicles.isEmpty
         ? null
@@ -32,7 +43,6 @@ class ServicesPage extends ConsumerWidget {
             (v) => v.isPrimary,
             orElse: () => vehicles.first,
           );
-    final calculate = ref.read(calculatePriceProvider);
 
     return Scaffold(
       appBar: const WHAppBar(title: 'Serviços'),
@@ -42,13 +52,21 @@ class ServicesPage extends ConsumerWidget {
               padding: EdgeInsets.all(20),
               child: Column(children: [WHShimmerCard(), SizedBox(height: 12), WHShimmerCard()]),
             ),
-          AsyncError(:final error) => WHErrorState(
-              message: error.toString(),
-              onRetry: () => ref.invalidate(catalogControllerProvider),
+          AsyncError(:final error) => Column(
+              children: [
+                _countryField(country, const EdgeInsets.fromLTRB(20, 20, 20, 0)),
+                Expanded(
+                  child: WHErrorState(
+                    message: error.toString(),
+                    onRetry: () => ref.invalidate(catalogProvider(country)),
+                  ),
+                ),
+              ],
             ),
           AsyncData(:final value) => ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                _countryField(country, const EdgeInsets.only(bottom: 16)),
                 Text(
                   primary == null
                       ? 'Preços para hatch · cadastre um veículo para ver o valor exato'
@@ -63,15 +81,14 @@ class ServicesPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: WHServiceCard(
                       service: service,
-                      price: calculate.call(
-                        service: service,
-                        vehicleType: primary?.type ?? VehicleType.hatch,
-                        multipliers: value.multipliers,
-                      ).total,
+                      price: Formatters.minor(
+                        service.prices[(primary?.type ?? VehicleType.hatch).value]!,
+                        value.currency,
+                      ),
                       onTap: () => context.push('/booking'),
                     ),
                   ),
-                if (ref.watch(featureOnProvider(Feature.detail))) ...[
+                if (country == baseCountry && ref.watch(featureOnProvider(Feature.detail))) ...[
                   const SizedBox(height: 20),
                   const WHSectionHeader(title: 'Detail com orçamento'),
                   const SizedBox(height: 8),
@@ -110,7 +127,7 @@ class ServicesPage extends ConsumerWidget {
                       leading: const Icon(Icons.add_circle_outline),
                       title: Text(addOn.name),
                       trailing: Text(
-                        '+ ${Formatters.currency(addOn.price)}',
+                        '+ ${Formatters.minor(addOn.priceCents, value.currency)}',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: AppColors.primaryOn(context),
                             ),
@@ -123,4 +140,11 @@ class ServicesPage extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _countryField(String country, EdgeInsets padding) => CountryField(
+        value: country,
+        hint: 'O preço é o do país onde a lavagem acontece.',
+        padding: padding,
+        onChanged: (code) => setState(() => _country = code),
+      );
 }

@@ -1,16 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/domain/entities/address.dart';
 import '../../../core/domain/entities/enums.dart';
 import '../../../core/domain/entities/order.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers.dart';
-import '../../addresses/presentation/addresses_controller.dart';
+import '../../../core/utils/countries.dart';
 import '../../detail/detail_repository.dart';
 import '../../orders/presentation/orders_stream.dart';
-import '../../services/presentation/catalog_controller.dart';
-import '../../vehicles/presentation/vehicles_controller.dart';
+import '../../services/domain/repositories/service_repository.dart' show OrderQuote;
 import '../domain/entities/booking_state.dart';
-import 'booking_quote.dart';
 import '../../../core/features/feature_flags.dart';
 
 final bookingControllerProvider =
@@ -20,8 +19,9 @@ class BookingController extends Notifier<BookingState> {
   @override
   BookingState build() => const BookingState();
 
-  static const _stepLabels = ['Veículo', 'Serviço', 'Endereço', 'Data', 'Resumo'];
-  static const _detailLabels = ['Veículo', 'Serviço', 'Endereço', 'Data', 'Loja', 'Resumo'];
+  // The address comes before the service: its country sets the prices.
+  static const _stepLabels = ['Veículo', 'Endereço', 'Serviço', 'Data', 'Resumo'];
+  static const _detailLabels = ['Veículo', 'Endereço', 'Serviço', 'Data', 'Loja', 'Resumo'];
   static const _invalidStep = AppException('Selecione uma opção para continuar');
 
   List<String> get stepLabels => state.detail ? _detailLabels : _stepLabels;
@@ -99,7 +99,16 @@ class BookingController extends Notifier<BookingState> {
         ),
       );
 
-  void setAddress(String id) => state = state.copyWith(addressId: id);
+  /// Pix and Detail only exist in Brazil.
+  void setAddress(Address address) {
+    final brazil = address.country == baseCountry;
+    state = state.copyWith(
+      addressId: address.id,
+      paymentMethod: brazil ? state.paymentMethod : PaymentMethod.creditCard,
+      detail: brazil && state.detail,
+      shop: brazil ? state.shop : null,
+    );
+  }
 
   void setDate(DateTime date) =>
       state = state.copyWith(selectedDate: date, selectedTime: null);
@@ -115,7 +124,6 @@ class BookingController extends Notifier<BookingState> {
   void setCouponCode(String code) => state = state.copyWith(
         couponCode: code,
         couponApplied: false,
-        discountRate: 0,
       );
 
   Future<String?> applyCoupon() async {
@@ -126,7 +134,7 @@ class BookingController extends Notifier<BookingState> {
       final result =
           await ref.read(paymentRepositoryProvider).validateCoupon(state.couponCode!);
       if (!result.valid) return result.message ?? 'Cupom inválido';
-      state = state.copyWith(couponApplied: true, discountRate: result.rate);
+      state = state.copyWith(couponApplied: true);
       return null;
     } on AppException catch (e) {
       return e.message;
@@ -136,8 +144,8 @@ class BookingController extends Notifier<BookingState> {
   bool canContinue([int? step]) {
     return switch (step ?? state.step) {
       0 => state.cars.isNotEmpty,
-      1 => state.detail ? state.cars.isNotEmpty : state.cars.every((c) => c.serviceId != null),
-      2 => state.addressId != null,
+      1 => state.addressId != null,
+      2 => state.detail ? state.cars.isNotEmpty : state.cars.every((c) => c.serviceId != null),
       3 => state.selectedTime != null || (state.onDemand && !state.detail),
       4 when state.detail => state.shop != null,
       _ => !state.detail || state.picked.isNotEmpty,
@@ -160,11 +168,15 @@ class BookingController extends Notifier<BookingState> {
     if (step >= 0 && step < stepCount) state = state.copyWith(step: step);
   }
 
-  Future<Order> confirm() async {
+  /// The coupon in use, if any.
+  String? get coupon =>
+      state.couponApplied && ref.read(featureOnProvider(Feature.coupons)) ? state.couponCode?.trim() : null;
+
+  /// [seen]: the price the customer is accepting (null for Detail, which is quoted later).
+  Future<Order> confirm(OrderQuote? seen) async {
     if (!canContinueAll()) throw _invalidStep;
     state = state.copyWith(submitting: true);
     try {
-      final coupon = state.couponApplied && ref.read(featureOnProvider(Feature.coupons)) ? state.couponCode : null;
       if (state.detail) {
         final order = await ref.read(detailRepositoryProvider).request(
               shopId: state.shop!.id,
@@ -183,38 +195,15 @@ class BookingController extends Notifier<BookingState> {
         state = state.copyWith(submitting: false);
         return order;
       }
-      final vehicles = await ref.read(vehiclesControllerProvider.future);
-      final catalog = await ref.read(catalogControllerProvider.future);
-      final addresses = await ref.read(addressesControllerProvider.future);
-      final quote = quoteBooking(state, vehicles, catalog, ref.read(calculatePriceProvider));
-      if (!quote.priced) throw _invalidStep;
-      final first = quote.lines.first;
-      final order = Order(
-        id: '',
-        vehicle: first.vehicle!,
-        service: first.service!,
-        address: addresses.firstWhere((a) => a.id == state.addressId),
-        // Ignored by the API for on-demand orders.
-        scheduledAt: state.selectedTime ?? DateTime.now(),
-        kind: state.onDemand ? 'on_demand' : 'scheduled',
-        items: [
-          for (final line in quote.lines)
-            OrderItem(
-              id: '',
-              vehicle: line.vehicle!,
-              service: line.service!,
-              addOns: line.addOns,
-              price: line.price!,
-            ),
-        ],
-        price: quote.subtotal,
-        discount: quote.discount,
-        total: quote.total,
-        paymentMethod: state.paymentMethod,
-        couponCode: coupon,
-        createdAt: DateTime.now(),
-      );
-      final created = await ref.read(orderRepositoryProvider).createOrder(order);
+      if (seen == null) throw const AppException('Aguarde o preço do pedido.');
+      final created = await ref.read(orderRepositoryProvider).createOrder(
+            items: state.orderItems,
+            addressId: state.addressId!,
+            scheduledAt: state.onDemand ? null : state.selectedTime,
+            paymentMethod: state.paymentMethod,
+            seen: seen,
+            couponCode: coupon,
+          );
       ref.invalidate(ordersStreamProvider);
       state = state.copyWith(submitting: false);
       return created;

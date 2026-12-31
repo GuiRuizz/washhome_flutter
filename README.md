@@ -43,9 +43,10 @@ Também é possível criar uma conta pelo fluxo de cadastro; os dados ficam apen
 - Home com navegação inferior (Início · Pedidos · Perfil), endereço selecionável,
   pedido ativo, serviços populares e atalhos.
 - CRUD de veículos (placa antiga e Mercosul) e de endereços (CEP pela API, geolocator e mapa).
-- Catálogo de serviços com multiplicadores por tipo de veículo e adicionais.
-- Booking em 5 etapas: veículo → serviço → endereço → data/horário → resumo e pagamento.
-- Cupom `BEMVINDO10` (10% de desconto), Pix/cartão/dinheiro e tela de sucesso animada.
+- Catálogo na moeda do país da lavagem. O app não calcula preço: mostra o que a API devolve
+  (`/catalog?country=` e `/orders/quote`) e busca de novo ao voltar para o primeiro plano.
+- Booking em 5 etapas: veículo → endereço → serviço → data/horário → resumo e pagamento.
+- Cupom `BEMVINDO10` (10% de desconto), Pix (só em reais) ou cartão e tela de sucesso animada.
 - Tracking com statuses simulados a cada ~10 s, posição do lavador a cada ~3 s,
   linha do tempo, chamada/chat visuais e cancelamento com confirmação.
 - Histórico com abas Ativos · Concluídos · Cancelados, detalhe/recibo, repetir pedido
@@ -72,7 +73,7 @@ lib/
     home/               home e bottom navigation
     vehicles/           CRUD de veículos
     addresses/          CRUD de endereços, CEP e mapa
-    services/           catálogo e cálculo de preço
+    services/           catálogo, países e preços da API
     booking/            fluxo de pedido, pagamento e sucesso
     orders/             histórico, detalhe, avaliação e streams
     tracking/           acompanhamento e cancelamento

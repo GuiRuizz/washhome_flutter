@@ -8,6 +8,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_card.dart';
@@ -60,7 +61,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     return Scaffold(
       appBar: WHAppBar(title: 'Finalizar compra'),
       body: switch ((cart, addresses)) {
-        (AsyncData(value: final c), AsyncData(value: final list)) => _content(context, c, list),
+        (AsyncData(value: final c), AsyncData(value: final list)) =>
+          // The store only ships within Brazil.
+          _content(context, c, list.where((a) => a.country == baseCountry).toList()),
         (AsyncError(:final error), _) || (_, AsyncError(:final error)) => WHErrorState(
             message: '$error',
             onRetry: () => ref
@@ -84,7 +87,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         Text('Endereço de entrega', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         if (list.isEmpty)
-          Text('Cadastre um endereço para receber seus produtos.', style: theme.textTheme.bodySmall),
+          Text('Cadastre um endereço no Brasil para receber seus produtos.', style: theme.textTheme.bodySmall),
         RadioGroup<String>(
           groupValue: chosen,
           onChanged: (id) => setState(() => _addressId = id),

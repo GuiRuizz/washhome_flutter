@@ -53,6 +53,7 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
   total: (json['total'] as num).toDouble(),
   earnings: (json['earnings'] as num?)?.toDouble() ?? 0.0,
+  currency: json['currency'] as String? ?? 'BRL',
   paymentMethod: $enumDecode(_$PaymentMethodEnumMap, json['paymentMethod']),
   paymentStatus: json['paymentStatus'] as String? ?? 'pending',
   status:
@@ -113,6 +114,7 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'discount': instance.discount,
   'total': instance.total,
   'earnings': instance.earnings,
+  'currency': instance.currency,
   'paymentMethod': _$PaymentMethodEnumMap[instance.paymentMethod]!,
   'paymentStatus': instance.paymentStatus,
   'status': _$OrderStatusEnumMap[instance.status]!,

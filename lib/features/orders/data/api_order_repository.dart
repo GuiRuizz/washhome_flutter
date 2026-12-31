@@ -2,8 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:async';
 
+import '../../../core/domain/entities/enums.dart';
 import '../../../core/domain/entities/order.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/utils/time_zone.dart';
+import '../../services/domain/repositories/service_repository.dart' show OrderQuote;
 import '../domain/repositories/order_repository.dart';
 
 class ApiOrderRepository implements OrderRepository {
@@ -66,24 +69,24 @@ class ApiOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<Order> createOrder(Order order) async {
+  Future<Order> createOrder({
+    required List<Map<String, Object?>> items,
+    required String addressId,
+    required DateTime? scheduledAt,
+    required PaymentMethod paymentMethod,
+    required OrderQuote seen,
+    String? couponCode,
+  }) async {
     final data = await _api.post('/orders', body: {
-      'items': [
-        for (final item in order.items)
-          {
-            'vehicleId': item.vehicle.id,
-            'serviceId': item.service.id,
-            'addOnIds': item.addOns.map((a) => a.id).toList(),
-          },
-      ],
-      'addressId': order.address.id,
-      'kind': order.kind,
-      if (!order.isOnDemand) 'scheduledAt': order.scheduledAt.toUtc().toIso8601String(),
-      // shortcut: no timeZone sent, the API defaults to America/Sao_Paulo; send the
-      // device's IANA zone (needs a plugin) if the app leaves Brazil.
-      'paymentMethod': order.paymentMethod.value,
-      if (order.couponCode != null && order.couponCode!.isNotEmpty)
-        'couponCode': order.couponCode,
+      'items': items,
+      'addressId': addressId,
+      'kind': scheduledAt == null ? 'on_demand' : 'scheduled',
+      'scheduledAt': ?scheduledAt?.toUtc().toIso8601String(),
+      'timeZone': ?await deviceTimeZone(),
+      'paymentMethod': paymentMethod.value,
+      'couponCode': ?couponCode,
+      'expectedTotalCents': seen.totalCents,
+      'expectedCurrency': seen.currency,
     }, auth: true);
     final created = Order.fromJson((data as Map).cast<String, dynamic>());
     _upsert(created);

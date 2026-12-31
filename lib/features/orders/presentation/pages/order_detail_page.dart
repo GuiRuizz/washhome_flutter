@@ -162,13 +162,13 @@ class OrderDetailPage extends ConsumerWidget {
                         _receiptRow(
                           context,
                           '${item.vehicle.displayName} · ${item.vehicle.plate}\n${item.serviceLabel}',
-                          Formatters.currency(item.price),
+                          Formatters.currency(item.price, order.currency),
                         ),
                       if (order.discount > 0)
                         _receiptRow(
                           context,
                           'Desconto${order.couponCode != null ? ' (${order.couponCode})' : ''}',
-                          '- ${Formatters.currency(order.discount)}',
+                          '- ${Formatters.currency(order.discount, order.currency)}',
                           highlight: AppColors.success,
                         ),
                       const SizedBox(height: 12),
@@ -181,7 +181,7 @@ class OrderDetailPage extends ConsumerWidget {
                       _receiptRow(
                         context,
                         'Total',
-                        Formatters.currency(order.total),
+                        Formatters.currency(order.total, order.currency),
                         bold: true,
                       ),
                     ],

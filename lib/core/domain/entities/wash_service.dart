@@ -11,7 +11,10 @@ abstract class WashService with _$WashService {
     required String name,
     required String description,
     required int durationMin,
+    /// In reais. Screens show [prices].
     required double basePrice,
+    /// Catalog only: price per vehicle type, in the minor unit of the country's currency.
+    @Default(<String, int>{}) Map<String, int> prices,
     @Default('sparkle') String icon,
     /// Interior, glass or seats: not offered for motorcycles.
     @Default(false) bool carOnly,
@@ -27,6 +30,8 @@ abstract class AddOn with _$AddOn {
     @JsonKey(readValue: _catalogId) required String id,
     required String name,
     required double price,
+    /// Catalog only: in the minor unit of the country's currency.
+    @Default(0) int priceCents,
     @Default('plus') String icon,
     @Default(false) bool carOnly,
   }) = _AddOn;

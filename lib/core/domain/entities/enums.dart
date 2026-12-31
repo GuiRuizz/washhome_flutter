@@ -5,23 +5,22 @@ import '../../theme/app_colors.dart';
 @JsonEnum(valueField: 'value')
 enum VehicleType {
   @JsonValue('hatch')
-  hatch('hatch', 'Hatch', 1.0),
+  hatch('hatch', 'Hatch'),
   @JsonValue('sedan')
-  sedan('sedan', 'Sedan', 1.15),
+  sedan('sedan', 'Sedan'),
   @JsonValue('suv')
-  suv('suv', 'SUV', 1.3),
+  suv('suv', 'SUV'),
   @JsonValue('pickup')
-  pickup('pickup', 'Pickup', 1.4),
+  pickup('pickup', 'Pickup'),
   @JsonValue('van')
-  van('van', 'Van', 1.5),
+  van('van', 'Van'),
   @JsonValue('moto')
-  moto('moto', 'Moto', 0.6);
+  moto('moto', 'Moto');
 
-  const VehicleType(this.value, this.label, this.multiplier);
+  const VehicleType(this.value, this.label);
 
   final String value;
   final String label;
-  final double multiplier;
 }
 
 @JsonEnum(valueField: 'value')

@@ -1,15 +1,32 @@
+import 'dart:math';
+
 import 'package:intl/intl.dart';
 
 class Formatters {
   const Formatters._();
 
-  static final NumberFormat _currency = NumberFormat.currency(
-    locale: 'pt_BR',
-    symbol: 'R\$ ',
-    decimalDigits: 2,
-  );
+  // ISO 4217, the same table as the API: every other currency has 2 decimals.
+  static const _noDecimals = {
+    'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF', //
+  };
+  static const _threeDecimals = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
+  static const _symbols = {'BRL': 'R\$', 'USD': 'US\$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'KRW': '₩'};
+  static final _currencies = <String, NumberFormat>{};
 
-  static String currency(double value) => _currency.format(value);
+  static int currencyDecimals(String currency) =>
+      _noDecimals.contains(currency) ? 0 : (_threeDecimals.contains(currency) ? 3 : 2);
+
+  /// A value in major units ("40.0" dollars).
+  static String currency(double value, [String currency = 'BRL']) => (_currencies[currency] ??= NumberFormat.currency(
+        locale: 'pt_BR',
+        symbol: _symbols[currency] ?? currency,
+        decimalDigits: currencyDecimals(currency),
+      ))
+          .format(value);
+
+  /// A value in the currency's minor unit (cents; whole yens).
+  static String minor(int value, [String currency = 'BRL']) =>
+      Formatters.currency(value / pow(10, currencyDecimals(currency)), currency);
 
   static String date(DateTime date) => DateFormat('dd/MM/yyyy', 'pt_BR').format(date.toLocal());
 

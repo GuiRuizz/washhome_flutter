@@ -179,7 +179,7 @@ class _WasherJobPageState extends ConsumerState<WasherJobPage> {
               Text(
                 order.status == OrderStatus.quoteRequested
                     ? 'Defina o valor no orçamento'
-                    : 'Você recebe ${Formatters.currency(order.earnings)}',
+                    : 'Você recebe ${Formatters.currency(order.earnings, order.currency)}',
                 style: theme.textTheme.bodySmall,
               ),
               if (order.isDetail && (order.detailServices.isNotEmpty || order.notes != null)) ...[

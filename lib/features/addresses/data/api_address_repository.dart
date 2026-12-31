@@ -60,6 +60,7 @@ class ApiAddressRepository implements AddressRepository {
         'lng': address.lng,
         'notes': address.notes ?? '',
         'hasWaterAndPower': address.hasWaterAndPower,
+        'country': address.country,
       };
 
   Address _fromJson(Map<String, dynamic> json) {
@@ -83,6 +84,7 @@ class ApiAddressRepository implements AddressRepository {
       lng: (json['lng'] as num?)?.toDouble() ?? 0,
       notes: (json['notes'] as String?)?.isEmpty == true ? null : json['notes'] as String?,
       hasWaterAndPower: json['hasWaterAndPower'] == true,
+      country: '${json['country'] ?? 'BR'}',
     );
   }
 }

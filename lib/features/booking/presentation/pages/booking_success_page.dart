@@ -232,7 +232,7 @@ class _OrderSummaryCard extends StatelessWidget {
           const SizedBox(height: 12),
           _row(context, 'Quando', order.isOnDemand ? 'Agora' : Formatters.dateTime(order.scheduledAt)),
           const Divider(height: 24),
-          _row(context, 'Total', Formatters.currency(order.total), bold: true),
+          _row(context, 'Total', Formatters.currency(order.total, order.currency), bold: true),
         ],
       ),
     );
@@ -256,7 +256,7 @@ class _OrderSummaryCard extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-              color: bold ? AppColors.primaryDark : null,
+              color: bold ? AppColors.primaryOn(context) : null,
             ),
           ),
         ),

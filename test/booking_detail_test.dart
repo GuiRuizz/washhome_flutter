@@ -10,9 +10,9 @@ void main() {
     final booking = container.read(bookingControllerProvider.notifier);
 
     booking.reset(detail: true);
-    expect(booking.stepLabels, ['Veículo', 'Serviço', 'Endereço', 'Data', 'Loja', 'Resumo']);
+    expect(booking.stepLabels, ['Veículo', 'Endereço', 'Serviço', 'Data', 'Loja', 'Resumo']);
     booking.toggleCar('car-1');
-    expect(booking.canContinue(1), isTrue);
+    expect(booking.canContinue(2), isTrue);
     booking.setOnDemand();
     expect(booking.canContinue(3), isFalse);
     booking.setTime(DateTime(2030, 1, 2, 10));

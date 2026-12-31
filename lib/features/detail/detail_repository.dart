@@ -4,6 +4,7 @@ import '../../core/domain/entities/order.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/time_zone.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -39,6 +40,7 @@ class DetailRepository {
     final data = await _api.get('/detail-shops', query: {
       'addressId': ?addressId,
       if (pickupAt != null) 'pickupAt': pickupAt.toUtc().toIso8601String(),
+      'timeZone': ?await deviceTimeZone(),
     });
     return [for (final s in data as List) DetailShopCard.fromJson((s as Map).cast<String, dynamic>())];
   }
@@ -62,6 +64,7 @@ class DetailRepository {
           'items': items,
           'addressId': addressId,
           'pickupAt': pickupAt.toUtc().toIso8601String(),
+          'timeZone': ?await deviceTimeZone(),
           'paymentMethod': paymentMethod,
           'services': services,
           if (notes.isNotEmpty) 'notes': notes,

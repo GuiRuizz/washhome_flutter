@@ -6,6 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
@@ -13,12 +14,13 @@ import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_chip.dart';
 import '../../../../core/widgets/wh_section_header.dart';
 import '../../../../core/widgets/wh_state_views.dart';
+import '../../../services/presentation/widgets/country_field.dart';
 import '../../domain/washer_models.dart';
 import '../washer_providers.dart';
 import '../../../../core/features/feature_flags.dart';
 import 'package:go_router/go_router.dart';
 
-String _cents(int value) => Formatters.currency(value / 100);
+String _cents(int value, [String currency = baseCurrency]) => Formatters.minor(value, currency);
 
 /// "1.234,56" → 123456; 0 when it isn't a number.
 int parseCents(String text) =>
@@ -40,7 +42,12 @@ class WalletPage extends ConsumerWidget {
               children: [
                 const _GoalsCard(),
                 const SizedBox(height: 16),
-                _PixKeyCard(wallet: value),
+                _Country(country: value.country),
+                for (final balance in value.otherBalances) ...[
+                  _OtherBalance(balance: balance),
+                  const SizedBox(height: 16),
+                ],
+                if (value.country == baseCountry || value.hasPixKey) _PixKeyCard(wallet: value),
                 if (value.hasPixKey) ...[
                   const SizedBox(height: 16),
                   _Balances(wallet: value),
@@ -62,6 +69,62 @@ class WalletPage extends ConsumerWidget {
         AsyncError(:final error) => WHErrorState(message: '$error', onRetry: () => ref.invalidate(walletProvider)),
         _ => const WHLoadingState(),
       },
+    );
+  }
+}
+
+/// Where the Washer works; shows while there is a country to pick.
+class _Country extends ConsumerWidget {
+  const _Country({required this.country});
+
+  final String country;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => CountryField(
+        value: country,
+        label: 'País onde você trabalha',
+        hint: country == baseCountry
+            ? 'Você só vê pedidos deste país.'
+            : 'Você só vê pedidos deste país. Fora do Brasil não é preciso ter chave Pix.',
+        padding: const EdgeInsets.only(bottom: 16),
+        onChanged: (code) async {
+          final messenger = ScaffoldMessenger.of(context);
+          try {
+            await ref.read(washerRepositoryProvider).setCountry(code);
+            messenger.showSnackBar(const SnackBar(content: Text('País alterado.')));
+          } on AppException catch (e) {
+            messenger.showSnackBar(SnackBar(content: Text(e.message)));
+          }
+          if (context.mounted) refreshWasher(ref);
+        },
+      );
+}
+
+class _OtherBalance extends StatelessWidget {
+  const _OtherBalance({required this.balance});
+
+  final CurrencyBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return WHCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Disponível em ${balance.currency}', style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(_cents(balance.availableCents, balance.currency), style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            [
+              if (balance.pendingCents > 0) 'Mais ${_cents(balance.pendingCents, balance.currency)} a liberar.',
+              'Toda quarta, a equipe envia este valor para você.',
+            ].join(' '),
+            style: theme.textTheme.labelSmall,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -508,12 +571,12 @@ class _Statement extends StatelessWidget {
               title: Text(p.kind == 'auto' ? 'Repasse de quarta' : 'Saque'),
               subtitle: Text([
                 Formatters.dateTime(p.createdAt),
-                if (p.feeCents > 0) 'taxa ${_cents(p.feeCents)}',
+                if (p.feeCents > 0) 'taxa ${_cents(p.feeCents, p.currency)}',
                 if (p.failureReason.isNotEmpty) p.failureReason,
                 _payoutStatus[p.status]?.$1 ?? p.status,
               ].join(' · ')),
               trailing: Text(
-                _cents(p.netCents),
+                _cents(p.netCents, p.currency),
                 style: theme.textTheme.titleMedium?.copyWith(color: _payoutStatus[p.status]?.$2),
               ),
             ),
@@ -526,14 +589,14 @@ class _Statement extends StatelessWidget {
           for (final e in wallet.entries)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(walletEntryLabel[e.kind] ?? e.kind),
+              title: Text(e.kind == 'payout' && e.currency != baseCurrency ? 'Repasse' : walletEntryLabel[e.kind] ?? e.kind),
               subtitle: Text([
                 if (e.note.isNotEmpty && e.note != walletEntryLabel[e.kind]) e.note,
                 Formatters.dateTime(e.createdAt),
                 if (e.availableAt.isAfter(now)) 'libera em ${Formatters.date(e.availableAt)}',
               ].join(' · ')),
               trailing: Text(
-                '${e.amountCents > 0 ? '+ ' : '- '}${_cents(e.amountCents.abs())}',
+                '${e.amountCents > 0 ? '+ ' : '- '}${_cents(e.amountCents.abs(), e.currency)}',
                 style: theme.textTheme.titleMedium?.copyWith(color: e.amountCents > 0 ? AppColors.success : null),
               ),
             ),

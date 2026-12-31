@@ -8,6 +8,7 @@ import '../../../../core/domain/entities/order.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_section_header.dart';
@@ -79,8 +80,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     final user = ref.watch(authControllerProvider).value;
     final addresses = ref.watch(addressesControllerProvider);
     final orders = ref.watch(ordersStreamProvider);
-    final catalog = ref.watch(catalogControllerProvider);
-    final calculate = ref.read(calculatePriceProvider);
 
     final addressList = addresses.value ?? const <Address>[];
     if (_selectedAddressId == null && addressList.isNotEmpty) {
@@ -92,6 +91,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             (a) => a.id == _selectedAddressId,
             orElse: () => addressList.first,
           );
+    final country = selectedAddress?.country ?? baseCountry;
+    final catalog = ref.watch(catalogProvider(country));
 
     final activeOrders = orders.value?.where((o) => o.status.isActive).toList() ?? [];
     Order? activeOrder;
@@ -202,7 +203,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ),
-            if (ref.watch(featureOnProvider(Feature.detail)))
+            if (country == baseCountry && ref.watch(featureOnProvider(Feature.detail)))
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -238,8 +239,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         return WHServiceCard(
                           service: service,
                           compact: true,
-                          price: calculate.call(service: service, vehicleType: VehicleType.hatch)
-                              .total,
+                          price: Formatters.minor(service.prices[VehicleType.hatch.value]!, value.currency),
                           onTap: () => context.push('/booking'),
                         );
                       },

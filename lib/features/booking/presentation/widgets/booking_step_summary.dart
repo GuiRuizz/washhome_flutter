@@ -5,11 +5,11 @@ import '../../../../core/domain/entities/address.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_card.dart';
-import '../../../addresses/presentation/addresses_controller.dart';
-import '../../../services/presentation/catalog_controller.dart';
+import '../../../../core/widgets/wh_state_views.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../booking_controller.dart';
 import '../booking_quote.dart';
@@ -63,17 +63,10 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
   @override
   Widget build(BuildContext context) {
     final booking = ref.watch(bookingControllerProvider);
-    final catalog = ref.watch(catalogControllerProvider).value;
+    final catalog = ref.watch(bookingCatalogProvider).value;
     final vehicles = ref.watch(vehiclesControllerProvider).value ?? <Vehicle>[];
-    final addresses = ref.watch(addressesControllerProvider).value ?? const [];
-
-    final address = addresses.isEmpty
-        ? null
-        : addresses.firstWhere(
-            (a) => a.id == booking.addressId,
-            orElse: () => addresses.first,
-          );
-    final quote = quoteBooking(booking, vehicles, catalog, ref.read(calculatePriceProvider));
+    final address = ref.watch(bookingAddressProvider);
+    final lines = bookingLines(booking, vehicles, catalog);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +77,7 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final line in quote.lines) ...[
+              for (final line in lines) ...[
                 _SummaryRow(
                   icon: PhosphorIcons.car,
                   label: line.vehicle?.displayName ?? 'Veículo',
@@ -193,7 +186,7 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final method in ref.read(paymentRepositoryProvider).getMethods())
+            for (final method in ref.read(paymentRepositoryProvider).getMethods(catalog?.currency ?? baseCurrency))
               ChoiceChip(
                 label: Text(method.label),
                 selected: booking.paymentMethod == method,
@@ -210,31 +203,35 @@ class _BookingStepSummaryState extends ConsumerState<BookingStepSummary> {
           ],
         ),
         const SizedBox(height: 24),
-        if (quote.priced) ...[
-          WHCard(
-            child: Column(
-              children: [
-                for (final line in quote.lines)
-                  _PriceRow(
-                    label: line.vehicle?.displayName ?? 'Carro',
-                    value: Formatters.currency(line.price!),
-                  ),
-                if (quote.discount > 0)
-                  _PriceRow(
-                    label: 'Desconto',
-                    value: '- ${Formatters.currency(quote.discount)}',
-                    highlightColor: AppColors.success,
-                  ),
-                const Divider(height: 24),
-                _PriceRow(
-                  label: 'Total',
-                  value: Formatters.currency(quote.total),
-                  bold: true,
+        if (!booking.detail)
+          switch (ref.watch(orderQuoteProvider)) {
+            AsyncData(value: final quote) => WHCard(
+                child: Column(
+                  children: [
+                    for (final (i, price) in quote.items.indexed)
+                      _PriceRow(
+                        label: lines.elementAtOrNull(i)?.vehicle?.displayName ?? 'Carro',
+                        value: Formatters.minor(price, quote.currency),
+                      ),
+                    if (quote.discountCents > 0)
+                      _PriceRow(
+                        label: 'Desconto',
+                        value: '- ${Formatters.minor(quote.discountCents, quote.currency)}',
+                        highlightColor: AppColors.success,
+                      ),
+                    const Divider(height: 24),
+                    _PriceRow(
+                      label: 'Total',
+                      value: Formatters.minor(quote.totalCents, quote.currency),
+                      bold: true,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            AsyncError(:final error) =>
+              WHErrorState(message: '$error', onRetry: () => ref.invalidate(orderQuoteProvider)),
+            _ => const WHLoadingState(),
+          },
       ],
     );
   }

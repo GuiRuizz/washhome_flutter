@@ -14,7 +14,6 @@ void main() {
     expect(fitsVehicle(completa.carOnly, VehicleType.moto), isFalse);
     expect(fitsVehicle(completa.carOnly, VehicleType.sedan), isTrue);
     expect(fitsVehicle(false, VehicleType.moto), isTrue);
-    expect(VehicleType.moto.multiplier, 0.6);
   });
 
   test('tutorialDone and tutorials parse from the API', () {

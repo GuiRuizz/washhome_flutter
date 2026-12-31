@@ -7,12 +7,15 @@ import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/order.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_stepper.dart';
+import '../../../services/domain/repositories/service_repository.dart' show OrderQuote;
 import '../../../services/presentation/widgets/service_car_viewer.dart';
 import '../../../vehicles/presentation/vehicles_controller.dart';
 import '../booking_controller.dart';
+import '../booking_quote.dart';
 import '../../domain/entities/booking_state.dart';
 import '../widgets/booking_step_address.dart';
 import '../widgets/booking_step_datetime.dart';
@@ -54,8 +57,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
   Widget _stepFor(BookingState booking) => switch (booking.step) {
         0 => const BookingStepVehicle(),
-        1 => const BookingStepService(),
-        2 => const BookingStepAddress(),
+        1 => const BookingStepAddress(),
+        2 => const BookingStepService(),
         3 => const BookingStepDateTime(),
         4 when booking.detail => const BookingStepShop(),
         _ => const BookingStepSummary(),
@@ -90,19 +93,47 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
   Future<void> _confirm() async {
     final detail = ref.read(bookingControllerProvider).detail;
+    var seen = detail ? null : ref.read(orderQuoteProvider).value;
     try {
-      final order = await ref.read(bookingControllerProvider.notifier).confirm();
-      if (!mounted) return;
-      ref.read(bookingControllerProvider.notifier).reset();
-      context.go(detail ? '/orders/${order.id}' : '/booking/success/${order.id}');
+      while (true) {
+        try {
+          final order = await ref.read(bookingControllerProvider.notifier).confirm(seen);
+          if (!mounted) return;
+          ref.read(bookingControllerProvider.notifier).reset();
+          context.go(detail ? '/orders/${order.id}' : '/booking/success/${order.id}');
+          return;
+        } on AppException catch (error) {
+          if (error.code != 'price_changed' || seen == null || !mounted) rethrow;
+          final current = await ref.refresh(orderQuoteProvider.future);
+          if (!mounted || !await _acceptPrice(seen, current)) return;
+          seen = current;
+        }
+      }
     } catch (error) {
       if (!mounted) return;
-      // Detail errors say what to change (shop busy, outside its hours...).
-      _showMessage(detail && error is AppException
+      _showMessage(error is AppException
           ? error.message
           : 'Não foi possível confirmar o pedido. Tente novamente.');
     }
   }
+
+  /// The admin changed the prices after the customer saw the total.
+  Future<bool> _acceptPrice(OrderQuote before, OrderQuote after) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('O preço mudou'),
+          content: Text(
+            'O total passou de ${Formatters.minor(before.totalCents, before.currency)} para '
+            '${Formatters.minor(after.totalCents, after.currency)}. Quer continuar com o novo valor?',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Voltar')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Aceitar novo valor')),
+          ],
+        ),
+      ) ??
+      false;
 
   void _next() {
     final error = ref.read(bookingControllerProvider.notifier).next();
@@ -114,6 +145,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     final booking = ref.watch(bookingControllerProvider);
     final controller = ref.read(bookingControllerProvider.notifier);
     final isLast = booking.step == controller.stepCount - 1;
+    // Nobody confirms a total they are not seeing.
+    final priced = !isLast ||
+        booking.detail ||
+        switch (ref.watch(orderQuoteProvider)) { AsyncData(isLoading: false) => true, _ => false };
 
     return Scaffold(
       appBar: WHAppBar(
@@ -137,7 +172,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 labels: controller.stepLabels,
               ),
             ),
-            if (booking.step == 1 && ref.watch(featureOnProvider(Feature.service3d)))
+            if (booking.step == 2 && ref.watch(featureOnProvider(Feature.service3d)))
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: _serviceCar(booking),
@@ -182,7 +217,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                             ? Icon(PhosphorIcons.check, color: AppColors.white)
                             : Icon(PhosphorIcons.arrowRight, color: AppColors.white),
                         loading: booking.submitting,
-                        onPressed: booking.submitting
+                        onPressed: booking.submitting || !priced
                             ? null
                             : isLast
                                 ? _confirm

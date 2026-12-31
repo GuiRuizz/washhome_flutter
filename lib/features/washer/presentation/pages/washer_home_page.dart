@@ -8,6 +8,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/features/feature_flags.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
@@ -60,11 +61,11 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
   Widget build(BuildContext context) {
     final profile = ref.watch(washerProfileProvider);
     final name = ref.watch(authControllerProvider).value?.name.split(' ').first ?? '';
-    // Without a Pix key the API refuses jobs: send them to add one first.
+    // Without a Pix key the API refuses jobs in Brazil: send them to add one first.
     ref.listen(washerProfileProvider, (_, next) {
-      if (next.value?.hasPixKey == false) context.go('/washer/wallet');
+      if (next.value?.canWork == false) context.go('/washer/wallet');
     });
-    final hasPix = profile.value?.hasPixKey == true;
+    final canWork = profile.value?.canWork == true;
     final available = profile.value?.isAvailable ?? false;
 
     return Scaffold(
@@ -90,7 +91,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
             else if (profile case AsyncError(:final error))
               WHErrorState(message: '$error', onRetry: () => ref.invalidate(washerProfileProvider)),
             const SizedBox(height: 16),
-            _Stats(hasPix: hasPix),
+            _Stats(country: canWork ? profile.value!.country : null),
             if (ref.watch(featureOnProvider(Feature.detail))) ...[
               const SizedBox(height: 12),
               WHCard(
@@ -137,7 +138,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.warning),
                 ),
               ),
-            if (hasPix)
+            if (canWork)
               switch (ref.watch(availableJobsProvider)) {
                 AsyncData(:final value) when value.isNotEmpty => Column(
                     children: [
@@ -151,7 +152,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                                 _JobSummary(order: order),
                                 const SizedBox(height: 12),
                                 WHButton(
-                                  label: 'Aceitar · ${Formatters.currency(order.earnings)}',
+                                  label: 'Aceitar · ${Formatters.currency(order.earnings, order.currency)}',
                                   height: 48,
                                   loading: _accepting == order.id,
                                   onPressed: available && _accepting == null ? () => _accept(order) : null,
@@ -180,7 +181,7 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
                   onTap: () => context.push('/washer/jobs/${order.id}'),
                   title: Text(order.title),
                   subtitle: Text(Formatters.dateTime(order.scheduledAt)),
-                  trailing: Text(Formatters.currency(order.earnings)),
+                  trailing: Text(Formatters.currency(order.earnings, order.currency)),
                 ),
             ],
           ],
@@ -191,23 +192,33 @@ class _WasherHomePageState extends ConsumerState<WasherHomePage> {
 }
 
 class _Stats extends ConsumerWidget {
-  const _Stats({required this.hasPix});
+  const _Stats({required this.country});
 
-  final bool hasPix;
+  /// Where they work; null while they can't.
+  final String? country;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earnings = ref.watch(earningsProvider);
-    final wallet = hasPix ? ref.watch(walletProvider).value : null;
+    final wallet = country != null ? ref.watch(walletProvider).value : null;
     return switch (earnings) {
       // Rows instead of a fixed-ratio grid: cards grow with the text (font size, long labels).
       AsyncData(:final value) => Column(
           children: [
             _row(
-              _Stat(label: 'Ganho total', value: Formatters.currency(value.totalEarned)),
+              _Stat(
+                label: country == null || country == baseCountry ? 'Ganho total' : 'Ganho total em reais',
+                value: Formatters.currency(value.totalEarned),
+              ),
               _Stat(
                 label: 'Na carteira · ver',
-                value: wallet == null ? '—' : Formatters.currency(wallet.balanceCents / 100),
+                value: wallet == null
+                    ? '—'
+                    : [
+                        if (country == baseCountry || wallet.balanceCents != 0 || wallet.otherBalances.isEmpty)
+                          Formatters.minor(wallet.balanceCents),
+                        for (final b in wallet.otherBalances) Formatters.minor(b.balanceCents, b.currency),
+                      ].join(' · '),
                 onTap: () => context.go('/washer/wallet'),
               ),
             ),
