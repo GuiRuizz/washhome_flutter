@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -8,13 +9,17 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/address.dart';
 import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/masks.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
+import '../../../services/presentation/widgets/country_field.dart';
 import '../addresses_controller.dart';
+import '../../domain/repositories/address_repository.dart';
 import '../widgets/map_picker.dart';
+import '../widgets/place_suggestions.dart';
 
 class AddressFormPage extends ConsumerStatefulWidget {
   const AddressFormPage({super.key, this.addressId, this.returnTo});
@@ -46,6 +51,15 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
   bool _saving = false;
   bool _lookingUpCep = false;
   bool _initialized = false;
+  String _country = baseCountry;
+  /// False while the pin is still where the form put it, not on this address.
+  bool _placed = false;
+
+  /// Typed by the person in the fields that search abroad.
+  String _typedZip = '';
+  String _typedStreet = '';
+
+  bool get _brazil => _country == baseCountry;
 
   @override
   void dispose() {
@@ -78,6 +92,50 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     _hasWaterAndPower = address.hasWaterAndPower;
     _lat = address.lat;
     _lng = address.lng;
+    _country = address.country;
+    _placed = true;
+  }
+
+  void _changeCountry(String code) => setState(() {
+        _country = code;
+        _placed = false;
+        _zip.clear();
+        _state.clear();
+        _typedZip = _typedStreet = '';
+      });
+
+  /// A postal code fills the city; a street address fills everything.
+  void _fillPlace(Place p) => setState(() {
+        void fill(TextEditingController field, String value) {
+          if (value.isNotEmpty) field.text = value;
+        }
+
+        fill(_street, p.street);
+        fill(_number, p.number);
+        fill(_city, p.city);
+        fill(_state, p.state);
+        fill(_zip, p.zip);
+        if (p.street.isNotEmpty) _district.text = p.district;
+        _typedZip = _typedStreet = '';
+        _lat = p.lat;
+        _lng = p.lng;
+        // The middle of a postal code is not the address yet.
+        _placed = p.street.isNotEmpty && p.number.isNotEmpty;
+      });
+
+  /// Abroad there is no CEP to check: put the pin on the typed address.
+  Future<bool> _findOnMap() async {
+    try {
+      final found = await Geocoding().locationFromAddress(
+        '${_number.text} ${_street.text}, ${_city.text}, ${_state.text} ${_zip.text}, ${countryName(_country)}',
+      );
+      if (found.isEmpty) return false;
+      _lat = found.first.latitude;
+      _lng = found.first.longitude;
+      return _placed = true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _lookupCep() async {
@@ -123,6 +181,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       );
       if (!mounted) return;
       setState(() {
+        _placed = true;
         _lat = position.latitude;
         _lng = position.longitude;
         if (placemarks.isNotEmpty) {
@@ -173,6 +232,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     );
     if (result != null && mounted) {
       setState(() {
+        _placed = true;
         _lat = result.latitude;
         _lng = result.longitude;
       });
@@ -182,6 +242,15 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
+    // Or the Washers would be sent to São Paulo.
+    if (!_brazil && !_placed && !await _findOnMap()) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não achamos este endereço no mapa. Marque o ponto em "Escolher no mapa".')),
+      );
+      return;
+    }
     final address = Address(
       id: widget.addressId ?? '',
       label: _label.text.trim(),
@@ -191,12 +260,13 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       complement: _complement.text.trim().isEmpty ? null : _complement.text.trim(),
       district: _district.text.trim(),
       city: _city.text.trim(),
-      state: _state.text.trim().toUpperCase(),
+      state: _brazil ? _state.text.trim().toUpperCase() : _state.text.trim(),
       zip: _zip.text.trim(),
       lat: _lat,
       lng: _lng,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       hasWaterAndPower: _hasWaterAndPower,
+      country: _country,
     );
     final controller = ref.read(addressesControllerProvider.notifier);
     await (widget.addressId == null
@@ -240,6 +310,12 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
             key: _formKey,
             child: Column(
               children: [
+                CountryField(
+                  value: _country,
+                  hint: 'O país define o preço e a moeda da lavagem.',
+                  padding: const EdgeInsets.only(bottom: 16),
+                  onChanged: _changeCountry,
+                ),
                 WHTextField(
                   label: 'Apelido',
                   hint: 'Casa, Trabalho...',
@@ -259,18 +335,28 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                 ),
                 const SizedBox(height: 16),
                 WHTextField(
-                  label: 'CEP',
-                  hint: '00000-000',
+                  label: _brazil ? 'CEP' : 'Código postal',
+                  hint: _brazil ? '00000-000' : null,
                   controller: _zip,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [Masks.cep],
-                  validator: (value) => Validators.required(value, 'CEP'),
-                  suffixIcon: IconButton(
-                    icon: Icon(PhosphorIcons.magnifyingGlass, size: 20),
-                    tooltip: 'Buscar CEP',
-                    onPressed: _lookingUpCep ? null : _lookupCep,
-                  ),
+                  keyboardType: _brazil ? TextInputType.number : TextInputType.text,
+                  inputFormatters: [_brazil ? Masks.cep : LengthLimitingTextInputFormatter(12)],
+                  validator: (value) => Validators.required(value, _brazil ? 'CEP' : 'código postal'),
+                  suffixIcon: _brazil
+                      ? IconButton(
+                          icon: Icon(PhosphorIcons.magnifyingGlass, size: 20),
+                          tooltip: 'Buscar CEP',
+                          onPressed: _lookingUpCep ? null : _lookupCep,
+                        )
+                      : null,
+                  onChanged: _brazil ? null : (text) => setState(() => _typedZip = text),
                 ),
+                if (!_brazil)
+                  PlaceSuggestions(
+                    kind: 'postal_code',
+                    country: _country,
+                    typed: _typedZip,
+                    onPlace: _fillPlace,
+                  ),
                 if (_lookingUpCep) ...[
                   const SizedBox(height: 8),
                   const LinearProgressIndicator(minHeight: 2),
@@ -278,10 +364,20 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                 const SizedBox(height: 16),
                 WHTextField(
                   label: 'Rua / Avenida',
+                  hint: _brazil ? null : 'Digite o número e a rua',
                   controller: _street,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) => Validators.required(value, 'rua'),
+                  onChanged: _brazil ? null : (text) => setState(() => _typedStreet = text),
                 ),
+                if (!_brazil)
+                  PlaceSuggestions(
+                    kind: 'address',
+                    country: _country,
+                    typed: _typedStreet,
+                    near: _city.text.trim(),
+                    onPlace: _fillPlace,
+                  ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -290,7 +386,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                       child: WHTextField(
                         label: 'Número',
                         controller: _number,
-                        keyboardType: TextInputType.number,
+                        keyboardType: _brazil ? TextInputType.number : TextInputType.text,
                         validator: (value) => Validators.required(value, 'número'),
                       ),
                     ),
@@ -307,10 +403,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                 ),
                 const SizedBox(height: 16),
                 WHTextField(
-                  label: 'Bairro',
+                  label: _brazil ? 'Bairro' : 'Bairro (opcional)',
                   controller: _district,
                   textCapitalization: TextCapitalization.words,
-                  validator: (value) => Validators.required(value, 'bairro'),
+                  validator: _brazil ? (value) => Validators.required(value, 'bairro') : null,
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -328,9 +424,9 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                     Expanded(
                       flex: 1,
                       child: WHTextField(
-                        label: 'UF',
+                        label: _brazil ? 'UF' : 'Estado',
                         controller: _state,
-                        textCapitalization: TextCapitalization.characters,
+                        textCapitalization: _brazil ? TextCapitalization.characters : TextCapitalization.words,
                         validator: (value) => Validators.required(value, 'estado'),
                       ),
                     ),

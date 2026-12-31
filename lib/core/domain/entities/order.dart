@@ -47,6 +47,8 @@ abstract class Order with _$Order {
     required double total,
     /// Washer only: their share. Prices above come as zero for Washers.
     @Default(0.0) double earnings,
+    /// Of every price of the order; fixed when it was placed.
+    @Default('BRL') String currency,
     required PaymentMethod paymentMethod,
     @Default('pending') String paymentStatus,
     @Default(OrderStatus.requested) OrderStatus status,

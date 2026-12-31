@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../../../core/utils/countries.dart';
+
 // Read-only views of the Washer endpoints (/provider/*). Money in the wallet
 // comes in cents, as the API keeps it.
 
@@ -12,13 +14,19 @@ class WasherProfile {
   WasherProfile.fromJson(Json j)
       : isAvailable = j['isAvailable'] == true,
         hasPixKey = j['hasPixKey'] == true,
+        country = j['country'] as String? ?? baseCountry,
         rating = (j['rating'] as num?)?.toDouble() ?? 0,
         ratingCount = _int(j['ratingCount']);
 
   final bool isAvailable;
   final bool hasPixKey;
+  /// Where they work: they only get orders from it.
+  final String country;
   final double rating;
   final int ratingCount;
+
+  /// Pix pays Washers in Brazil; abroad the team sends the money.
+  bool get canWork => hasPixKey || country != baseCountry;
 }
 
 class Earnings {
@@ -53,12 +61,14 @@ class WalletEntry {
         kind = j['kind'] as String,
         amountCents = _int(j['amountCents']),
         availableAt = _date(j['availableAt']),
+        currency = j['currency'] as String? ?? baseCurrency,
         note = j['note'] as String? ?? '',
         createdAt = _date(j['createdAt']);
 
   final String id;
   final String kind;
   final int amountCents;
+  final String currency;
   final DateTime availableAt;
   final String note;
   final DateTime createdAt;
@@ -71,6 +81,7 @@ class WalletPayout {
         status = j['status'] as String,
         feeCents = _int(j['feeCents']),
         netCents = _int(j['netCents']),
+        currency = j['currency'] as String? ?? baseCurrency,
         failureReason = j['failureReason'] as String? ?? '',
         createdAt = _date(j['createdAt']);
 
@@ -81,13 +92,32 @@ class WalletPayout {
   final String status;
   final int feeCents;
   final int netCents;
+  final String currency;
   final String failureReason;
   final DateTime createdAt;
 }
 
+/// What a Washer earned in a currency other than reais; currencies are never added up.
+class CurrencyBalance {
+  CurrencyBalance.fromJson(Json j)
+      : currency = j['currency'] as String,
+        balanceCents = _int(j['balanceCents']),
+        availableCents = _int(j['availableCents']),
+        pendingCents = _int(j['pendingCents']);
+
+  final String currency;
+  final int balanceCents;
+  final int availableCents;
+  final int pendingCents;
+}
+
 class WalletSummary {
   WalletSummary.fromJson(Json j)
-      : balanceCents = _int(j['balanceCents']),
+      : country = j['country'] as String? ?? baseCountry,
+        otherBalances = [
+          for (final b in j['otherBalances'] as List? ?? const []) CurrencyBalance.fromJson((b as Map).cast()),
+        ],
+        balanceCents = _int(j['balanceCents']),
         availableCents = _int(j['availableCents']),
         pendingCents = _int(j['pendingCents']),
         hasPixKey = j['hasPixKey'] == true,
@@ -101,6 +131,9 @@ class WalletSummary {
         entries = [for (final e in j['entries'] as List? ?? const []) WalletEntry.fromJson((e as Map).cast())],
         payouts = [for (final p in j['payouts'] as List? ?? const []) WalletPayout.fromJson((p as Map).cast())];
 
+  final String country;
+  final List<CurrencyBalance> otherBalances;
+  /// In reais, like the two below.
   final int balanceCents;
   final int availableCents;
   final int pendingCents;

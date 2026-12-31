@@ -30,7 +30,6 @@ abstract class BookingState with _$BookingState {
     DateTime? selectedDate,
     DateTime? selectedTime,
     String? couponCode,
-    @Default(0.0) double discountRate,
     @Default(false) bool couponApplied,
     @Default(PaymentMethod.pix) PaymentMethod paymentMethod,
     @Default(false) bool submitting,
@@ -43,4 +42,11 @@ abstract class BookingState with _$BookingState {
     /// Detail: optional details for the shop.
     @Default('') String notes,
   }) = _BookingState;
+}
+
+extension BookingStateX on BookingState {
+  /// The cars as the API takes them.
+  List<Map<String, Object?>> get orderItems => [
+        for (final c in cars) {'vehicleId': c.vehicleId, 'serviceId': c.serviceId, 'addOnIds': c.addOnIds},
+      ];
 }

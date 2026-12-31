@@ -6,6 +6,7 @@ import '../washer_models.dart';
 abstract interface class WasherRepository {
   Future<WasherProfile> profile();
   Future<void> setAvailability(bool available);
+  Future<void> setCountry(String country);
   Future<Earnings> earnings();
   Future<List<Order>> jobs();
   Future<List<Order>> availableJobs();

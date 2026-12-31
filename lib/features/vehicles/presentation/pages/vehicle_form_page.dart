@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/domain/entities/enums.dart';
@@ -8,6 +9,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/wh_app_bar.dart';
 import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
+import '../../../services/presentation/catalog_controller.dart';
 import '../vehicles_controller.dart';
 import '../widgets/vehicle_color_field.dart';
 
@@ -92,6 +94,8 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
       }
     }
     _prefill(existing);
+    // Other countries have their own plate formats.
+    final abroad = (ref.watch(countriesProvider).value?.length ?? 1) > 1;
 
     return Scaffold(
       appBar: WHAppBar(title: widget.vehicleId == null ? 'Novo veículo' : 'Editar veículo'),
@@ -129,11 +133,11 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                 const SizedBox(height: 16),
                 WHTextField(
                   label: 'Placa',
-                  hint: 'ABC-1234 ou ABC1D23',
+                  hint: abroad ? null : 'ABC-1234 ou ABC1D23',
                   controller: _plate,
-                  inputFormatters: [Masks.plate],
+                  inputFormatters: [abroad ? LengthLimitingTextInputFormatter(12) : Masks.plate],
                   textCapitalization: TextCapitalization.characters,
-                  validator: Validators.plate,
+                  validator: abroad ? (value) => Validators.required(value, 'placa') : Validators.plate,
                 ),
                 const SizedBox(height: 20),
                 DropdownButtonFormField<VehicleType>(

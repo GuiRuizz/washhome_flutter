@@ -9,7 +9,6 @@ import '../features/addresses/data/api_address_repository.dart';
 import '../features/addresses/domain/repositories/address_repository.dart';
 import '../features/services/data/api_service_repository.dart';
 import '../features/services/domain/repositories/service_repository.dart';
-import '../features/services/domain/usecases/calculate_price.dart';
 import '../features/payments/data/api_payment_repository.dart';
 import '../features/payments/domain/repositories/payment_repository.dart';
 import '../features/orders/data/api_order_repository.dart';
@@ -61,5 +60,3 @@ final washerRepositoryProvider = Provider<WasherRepository>(
 final storeRepositoryProvider = Provider<StoreRepository>(
   (ref) => ApiStoreRepository(ref.read(apiClientProvider)),
 );
-
-final calculatePriceProvider = Provider<CalculatePrice>((ref) => const CalculatePrice());

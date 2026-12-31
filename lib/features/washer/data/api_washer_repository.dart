@@ -23,6 +23,9 @@ class ApiWasherRepository implements WasherRepository {
       _api.post('/provider/me/availability', body: {'isAvailable': available}, auth: true);
 
   @override
+  Future<void> setCountry(String country) => _api.patch('/provider/me', body: {'country': country});
+
+  @override
   Future<Earnings> earnings() async => Earnings.fromJson(_map(await _api.get('/provider/earnings')));
 
   @override

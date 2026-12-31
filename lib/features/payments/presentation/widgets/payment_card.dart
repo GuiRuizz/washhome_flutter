@@ -88,7 +88,7 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Pagamento confirmado · ${Formatters.currency(order.total)} com ${order.paymentMethod.label}',
+                'Pagamento confirmado · ${Formatters.currency(order.total, order.currency)} com ${order.paymentMethod.label}',
                 style: theme.textTheme.bodyMedium,
               ),
             ),
@@ -106,7 +106,7 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
           Row(
             children: [
               Expanded(child: Text('Pagamento', style: theme.textTheme.titleMedium)),
-              Text(Formatters.currency(order.total), style: theme.textTheme.titleLarge),
+              Text(Formatters.currency(order.total, order.currency), style: theme.textTheme.titleLarge),
             ],
           ),
           const SizedBox(height: 4),
@@ -126,7 +126,7 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
             Wrap(
               spacing: 8,
               children: [
-                for (final m in ref.read(paymentRepositoryProvider).getMethods())
+                for (final m in ref.read(paymentRepositoryProvider).getMethods(order.currency))
                   WHChip(
                     label: m.label,
                     selected: m == _method,
@@ -142,8 +142,8 @@ class _PaymentCardState extends ConsumerState<PaymentCard> {
             const SizedBox(height: 14),
             WHButton(
               label: _method == PaymentMethod.pix
-                  ? 'Gerar Pix de ${Formatters.currency(order.total)}'
-                  : 'Pagar ${Formatters.currency(order.total)}',
+                  ? 'Gerar Pix de ${Formatters.currency(order.total, order.currency)}'
+                  : 'Pagar ${Formatters.currency(order.total, order.currency)}',
               icon: const Icon(Icons.lock, color: AppColors.white, size: 18),
               loading: _busy,
               onPressed: _pay,

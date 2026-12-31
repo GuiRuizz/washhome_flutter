@@ -9,7 +9,8 @@ class ApiPaymentRepository implements PaymentRepository {
   final ApiClient _api;
 
   @override
-  List<PaymentMethod> getMethods() => const [PaymentMethod.pix, PaymentMethod.creditCard];
+  List<PaymentMethod> getMethods([String currency = 'BRL']) =>
+      [if (currency == 'BRL') PaymentMethod.pix, PaymentMethod.creditCard];
 
   @override
   Future<CouponResult> validateCoupon(String code) async {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_card.dart';
 
 class WHServiceCard extends StatelessWidget {
@@ -15,7 +14,7 @@ class WHServiceCard extends StatelessWidget {
   });
 
   final WashService service;
-  final double price;
+  final String price;
   final VoidCallback? onTap;
   final bool compact;
 
@@ -44,7 +43,7 @@ class WHServiceCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    Formatters.currency(price),
+                    price,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: AppColors.primaryOn(context),
                         ),

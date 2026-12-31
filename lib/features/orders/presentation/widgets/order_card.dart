@@ -92,7 +92,7 @@ class OrderCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               Text(
-                Formatters.currency(order.total),
+                Formatters.currency(order.total, order.currency),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.primaryDark,
                       fontWeight: FontWeight.w700,

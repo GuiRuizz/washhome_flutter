@@ -13,7 +13,7 @@ _Address _$AddressFromJson(Map<String, dynamic> json) => _Address(
   street: json['street'] as String,
   number: json['number'] as String,
   complement: json['complement'] as String?,
-  district: json['district'] as String,
+  district: json['district'] as String? ?? '',
   city: json['city'] as String,
   state: json['state'] as String,
   zip: json['zip'] as String,
@@ -21,6 +21,7 @@ _Address _$AddressFromJson(Map<String, dynamic> json) => _Address(
   lng: (json['lng'] as num).toDouble(),
   notes: json['notes'] as String?,
   hasWaterAndPower: json['hasWaterAndPower'] as bool? ?? false,
+  country: json['country'] as String? ?? 'BR',
 );
 
 Map<String, dynamic> _$AddressToJson(_Address instance) => <String, dynamic>{
@@ -38,6 +39,7 @@ Map<String, dynamic> _$AddressToJson(_Address instance) => <String, dynamic>{
   'lng': instance.lng,
   'notes': instance.notes,
   'hasWaterAndPower': instance.hasWaterAndPower,
+  'country': instance.country,
 };
 
 const _$AddressKindEnumMap = {

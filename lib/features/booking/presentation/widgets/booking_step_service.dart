@@ -5,8 +5,8 @@ import '../../../../core/domain/entities/enums.dart';
 import '../../../../core/domain/entities/wash_service.dart';
 import '../../../../core/domain/entities/vehicle.dart';
 import '../../../../core/features/feature_flags.dart';
-import '../../../../core/providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/countries.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/wh_card.dart';
 import '../../../../core/widgets/wh_state_views.dart';
@@ -21,14 +21,14 @@ class BookingStepService extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(catalogControllerProvider);
+    final catalog = ref.watch(bookingCatalogProvider);
     final booking = ref.watch(bookingControllerProvider);
     final vehicles = ref.watch(vehiclesControllerProvider).value ?? <Vehicle>[];
-    final calculate = ref.read(calculatePriceProvider);
-    final quote = quoteBooking(booking, vehicles, catalog.value, calculate);
-    if (quote.lines.isEmpty) return const WHEmptyState(message: 'Escolha um veículo primeiro');
-    final active = booking.activeCar.clamp(0, quote.lines.length - 1);
-    final line = quote.lines[active];
+    final brazil = (ref.watch(bookingAddressProvider)?.country ?? baseCountry) == baseCountry;
+    final lines = bookingLines(booking, vehicles, catalog.value);
+    if (lines.isEmpty) return const WHEmptyState(message: 'Escolha um veículo primeiro');
+    final active = booking.activeCar.clamp(0, lines.length - 1);
+    final line = lines[active];
     final vehicle = line.vehicle;
 
     return Column(
@@ -37,21 +37,21 @@ class BookingStepService extends ConsumerWidget {
         Text('Escolha o serviço', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 6),
         Text(
-          quote.lines.length > 1
+          lines.length > 1
               ? 'Escolha o serviço de cada carro. Toque no carro para trocar.'
               : 'Escolha o serviço e, se quiser, adicionais.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
-        if (quote.lines.length > 1) ...[
+        if (lines.length > 1) ...[
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (var i = 0; i < quote.lines.length; i++)
+              for (var i = 0; i < lines.length; i++)
                 WHChip(
-                  label: '${quote.lines[i].vehicle?.displayName ?? 'Carro'}'
-                      '${booking.detail ? ' · Detail' : quote.lines[i].price == null ? '' : ' · ${Formatters.currency(quote.lines[i].price!)}'}',
+                  label: '${lines[i].vehicle?.displayName ?? 'Carro'}'
+                      '${booking.detail ? ' · Detail' : lines[i].priceCents == null ? '' : ' · ${Formatters.minor(lines[i].priceCents!, catalog.value!.currency)}'}',
                   selected: i == active,
                   onSelected: () => ref.read(bookingControllerProvider.notifier).setActiveCar(i),
                 ),
@@ -89,7 +89,7 @@ class BookingStepService extends ConsumerWidget {
                                 Text(service.description, style: Theme.of(context).textTheme.bodySmall),
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${service.durationMin} min · ${Formatters.currency(calculate.call(service: service, vehicleType: vehicle?.type ?? VehicleType.hatch, multipliers: value.multipliers).total)}',
+                                  '${service.durationMin} min · ${Formatters.minor(service.prices[(vehicle?.type ?? VehicleType.hatch).value]!, value.currency)}',
                                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: AppColors.primaryOn(context),
                                       ),
@@ -101,7 +101,7 @@ class BookingStepService extends ConsumerWidget {
                       ),
                     ),
                   ),
-                if (ref.watch(featureOnProvider(Feature.detail)))
+                if (brazil && ref.watch(featureOnProvider(Feature.detail)))
                   WHCard(
                     onTap: () => ref.read(bookingControllerProvider.notifier).selectDetail(),
                     borderColor: booking.detail ? AppColors.primary : null,
@@ -141,13 +141,16 @@ class BookingStepService extends ConsumerWidget {
                         .toggleAddOn(addOn.id),
                     title: Text(addOn.name),
                     secondary: Icon(PhosphorIcons.plus, color: AppColors.primary),
-                    subtitle: Text(booking.detail ? 'No orçamento da loja' : '+ ${Formatters.currency(addOn.price)}'),
+                    subtitle: Text(booking.detail ? 'No orçamento da loja' : '+ ${Formatters.minor(addOn.priceCents, value.currency)}'),
                     activeColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),
               ],
             ),
-          AsyncError(:final error) => WHErrorState(message: error.toString()),
+          AsyncError(:final error) => WHErrorState(
+              message: error.toString(),
+              onRetry: () => ref.invalidate(catalogProvider),
+            ),
           AsyncLoading() => const WHLoadingState(),
         },
       ],

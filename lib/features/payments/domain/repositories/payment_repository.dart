@@ -9,7 +9,8 @@ class CouponResult {
 }
 
 abstract interface class PaymentRepository {
-  List<PaymentMethod> getMethods();
+  /// What can pay in [currency]: Pix only exists in reais.
+  List<PaymentMethod> getMethods([String currency = 'BRL']);
   Future<CouponResult> validateCoupon(String code);
 
   /// Creates (or reuses) the order's Stripe PaymentIntent.

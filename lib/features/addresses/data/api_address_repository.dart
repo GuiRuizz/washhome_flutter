@@ -46,6 +46,37 @@ class ApiAddressRepository implements AddressRepository {
     );
   }
 
+  @override
+  Future<List<PlaceSuggestion>> suggestPlaces({
+    required String country,
+    required String kind,
+    required String query,
+    required String session,
+  }) async {
+    final data = await _api.get('/places', query: {
+      'country': country,
+      'kind': kind,
+      'q': query.length > 120 ? query.substring(0, 120) : query,
+      'session': session,
+    });
+    return [for (final p in data as List) (id: (p as Map)['id'] as String, text: p['text'] as String)];
+  }
+
+  @override
+  Future<Place> getPlace(String id, String session) async {
+    final p = await _api.get('/places/$id', query: {'session': session}) as Map;
+    return (
+      street: p['street'] as String,
+      number: p['number'] as String,
+      district: p['district'] as String,
+      city: p['city'] as String,
+      state: p['state'] as String,
+      zip: p['zip'] as String,
+      lat: (p['lat'] as num).toDouble(),
+      lng: (p['lng'] as num).toDouble(),
+    );
+  }
+
   Map<String, dynamic> _toJson(Address address) => {
         'label': address.label,
         'kind': address.kind.value,
@@ -60,6 +91,7 @@ class ApiAddressRepository implements AddressRepository {
         'lng': address.lng,
         'notes': address.notes ?? '',
         'hasWaterAndPower': address.hasWaterAndPower,
+        'country': address.country,
       };
 
   Address _fromJson(Map<String, dynamic> json) {
@@ -83,6 +115,7 @@ class ApiAddressRepository implements AddressRepository {
       lng: (json['lng'] as num?)?.toDouble() ?? 0,
       notes: (json['notes'] as String?)?.isEmpty == true ? null : json['notes'] as String?,
       hasWaterAndPower: json['hasWaterAndPower'] == true,
+      country: '${json['country'] ?? 'BR'}',
     );
   }
 }

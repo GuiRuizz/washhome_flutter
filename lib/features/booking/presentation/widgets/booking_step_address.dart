@@ -38,7 +38,7 @@ class BookingStepAddress extends ConsumerWidget {
                         child: WHCard(
                           onTap: () => ref
                               .read(bookingControllerProvider.notifier)
-                              .setAddress(address.id),
+                              .setAddress(address),
                           borderColor: selected == address.id ? AppColors.primary : null,
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
