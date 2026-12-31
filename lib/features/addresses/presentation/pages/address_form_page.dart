@@ -17,7 +17,9 @@ import '../../../../core/widgets/wh_button.dart';
 import '../../../../core/widgets/wh_text_field.dart';
 import '../../../services/presentation/widgets/country_field.dart';
 import '../addresses_controller.dart';
+import '../../domain/repositories/address_repository.dart';
 import '../widgets/map_picker.dart';
+import '../widgets/place_suggestions.dart';
 
 class AddressFormPage extends ConsumerStatefulWidget {
   const AddressFormPage({super.key, this.addressId, this.returnTo});
@@ -52,6 +54,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
   String _country = baseCountry;
   /// False while the pin is still where the form put it, not on this address.
   bool _placed = false;
+
+  /// Typed by the person in the fields that search abroad.
+  String _typedZip = '';
+  String _typedStreet = '';
 
   bool get _brazil => _country == baseCountry;
 
@@ -95,6 +101,26 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         _placed = false;
         _zip.clear();
         _state.clear();
+        _typedZip = _typedStreet = '';
+      });
+
+  /// A postal code fills the city; a street address fills everything.
+  void _fillPlace(Place p) => setState(() {
+        void fill(TextEditingController field, String value) {
+          if (value.isNotEmpty) field.text = value;
+        }
+
+        fill(_street, p.street);
+        fill(_number, p.number);
+        fill(_city, p.city);
+        fill(_state, p.state);
+        fill(_zip, p.zip);
+        if (p.street.isNotEmpty) _district.text = p.district;
+        _typedZip = _typedStreet = '';
+        _lat = p.lat;
+        _lng = p.lng;
+        // The middle of a postal code is not the address yet.
+        _placed = p.street.isNotEmpty && p.number.isNotEmpty;
       });
 
   /// Abroad there is no CEP to check: put the pin on the typed address.
@@ -322,7 +348,15 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                           onPressed: _lookingUpCep ? null : _lookupCep,
                         )
                       : null,
+                  onChanged: _brazil ? null : (text) => setState(() => _typedZip = text),
                 ),
+                if (!_brazil)
+                  PlaceSuggestions(
+                    kind: 'postal_code',
+                    country: _country,
+                    typed: _typedZip,
+                    onPlace: _fillPlace,
+                  ),
                 if (_lookingUpCep) ...[
                   const SizedBox(height: 8),
                   const LinearProgressIndicator(minHeight: 2),
@@ -330,10 +364,20 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
                 const SizedBox(height: 16),
                 WHTextField(
                   label: 'Rua / Avenida',
+                  hint: _brazil ? null : 'Digite o número e a rua',
                   controller: _street,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) => Validators.required(value, 'rua'),
+                  onChanged: _brazil ? null : (text) => setState(() => _typedStreet = text),
                 ),
+                if (!_brazil)
+                  PlaceSuggestions(
+                    kind: 'address',
+                    country: _country,
+                    typed: _typedStreet,
+                    near: _city.text.trim(),
+                    onPlace: _fillPlace,
+                  ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
